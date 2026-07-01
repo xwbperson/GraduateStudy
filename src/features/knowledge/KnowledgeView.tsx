@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { PageShell, SegmentedTabs } from '@/components/ui/PageLayout';
 import { useTheme } from '@/hooks/useTheme';
 import { 
   useKnowledgeStore, 
@@ -318,18 +319,9 @@ export function KnowledgeView() {
         </div>
       )}
 
-      <div className="space-y-6">
+      <PageShell>
       {/* 标签页 */}
-      <div className="flex gap-2 p-1 rounded-xl" style={{ background: theme.colors.background.tertiary, width: 'fit-content' }}>
-        {tabs.map((tab) => (
-          <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-            className="px-5 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 flex items-center gap-2"
-            style={{ background: activeTab === tab.id ? theme.card.background : 'transparent', color: activeTab === tab.id ? theme.colors.foreground.primary : theme.colors.foreground.tertiary, boxShadow: activeTab === tab.id ? '0 1px 3px rgba(0,0,0,0.1)' : 'none' }}>
-            {tab.label}
-            <span className="px-2 py-0.5 rounded-full text-xs" style={{ background: activeTab === tab.id ? theme.colors.primary[100] : theme.colors.border.default, color: activeTab === tab.id ? theme.colors.primary[700] : theme.colors.foreground.tertiary }}>{tab.count}</span>
-          </button>
-        ))}
-      </div>
+      <SegmentedTabs active={activeTab} onChange={setActiveTab} tabs={tabs} />
 
       {/* 文献标签页 */}
       {activeTab === 'literature' && (
@@ -346,7 +338,7 @@ export function KnowledgeView() {
 
       {/* 问题池标签页 */}
       {activeTab === 'questions' && (
-        <div className="rounded-xl overflow-hidden" style={{ background: theme.card.background, border: `1px solid ${theme.colors.border.default}` }}>
+        <div className="rounded-lg overflow-hidden" style={{ background: theme.card.background, border: `1px solid ${theme.colors.border.default}` }}>
           <div className="p-5 border-b flex items-center justify-between" style={{ borderColor: theme.colors.border.default }}>
             <div className="text-sm" style={{ color: theme.colors.foreground.tertiary }}>共 {questions.length} 个问题</div>
             <button onClick={() => setShowAddQuestion(true)} className="px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2" style={{ background: theme.colors.primary[500], color: '#fff' }}>
@@ -367,7 +359,7 @@ export function KnowledgeView() {
                 return (
                   <div 
                     key={q.id} 
-                    className="p-4 rounded-xl transition-all hover:shadow-md cursor-pointer"
+                    className="p-4 rounded-lg transition-all hover:shadow-md cursor-pointer"
                     style={{ background: theme.colors.background.tertiary, border: `1px solid ${theme.colors.border.default}` }}
                     onContextMenu={(e) => handleContextMenu(e, 'question', q)}
                   >
@@ -415,7 +407,7 @@ export function KnowledgeView() {
 
       {/* 灵感池标签页 */}
       {activeTab === 'inspirations' && (
-        <div className="rounded-xl overflow-hidden" style={{ background: theme.card.background, border: `1px solid ${theme.colors.border.default}` }}>
+        <div className="rounded-lg overflow-hidden" style={{ background: theme.card.background, border: `1px solid ${theme.colors.border.default}` }}>
           <div className="p-5 border-b flex items-center justify-between" style={{ borderColor: theme.colors.border.default }}>
             <div className="text-sm" style={{ color: theme.colors.foreground.tertiary }}>共 {inspirations.length} 条灵感</div>
             <button onClick={() => setShowAddInspiration(true)} className="px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2" style={{ background: theme.colors.primary[500], color: '#fff' }}>
@@ -436,7 +428,7 @@ export function KnowledgeView() {
                 return (
                   <div 
                     key={insp.id} 
-                    className="p-4 rounded-xl transition-all hover:shadow-md cursor-pointer"
+                    className="p-4 rounded-lg transition-all hover:shadow-md cursor-pointer"
                     style={{ background: theme.colors.background.tertiary, border: `1px solid ${theme.colors.border.default}` }}
                     onContextMenu={(e) => handleContextMenu(e, 'inspiration', insp)}
                   >
@@ -478,7 +470,7 @@ export function KnowledgeView() {
         </div>
       )}
 
-      </div>
+      </PageShell>
 
       {/* 添加问题对话框 */}
       {showAddQuestion && (

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { AlertTriangle, Archive, Trash2, Upload } from 'lucide-react';
+import { PageShell, useSurfaceStyle } from '@/components/ui/PageLayout';
 import { useTheme } from '@/hooks/useTheme';
 import { useFileStore } from '@/stores/fileStore';
+import { useToastStore } from '@/stores/toastStore';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
 import { formatFileSize } from '@/lib/fileUtils';
 
@@ -24,8 +26,9 @@ type ConfirmRequest = {
 };
 
 export function AssetsView() {
-  const { theme, isGlass } = useTheme();
+  const { theme } = useTheme();
   const { inboxFiles, files, addFile, updateFile, removeFile } = useFileStore();
+  const { showToast } = useToastStore();
   const { rootPath } = useWorkspaceStore();
   const [dragActive, setDragActive] = useState(false);
   const [archiveCategoryById, setArchiveCategoryById] = useState<Record<string, string>>({});
@@ -33,16 +36,11 @@ export function AssetsView() {
   const [confirmRequest, setConfirmRequest] = useState<ConfirmRequest | null>(null);
   const indexedFiles = files.filter((file) => file.status !== 'inbox');
 
-  const cardStyle = {
-    background: theme.card.background,
-    border: `1px solid ${theme.card.border}`,
-    boxShadow: theme.card.shadow,
-    backdropFilter: isGlass ? theme.card.blur : undefined,
-  };
+  const cardStyle = useSurfaceStyle();
 
   const ensureDesktopRuntime = () => {
     if (typeof window !== 'undefined' && window.electronAPI) return true;
-    alert('文件操作需要在 Graduate OS 桌面应用中使用。');
+    showToast('文件操作需要在 Graduate OS 桌面应用中使用。', 'warning');
     return false;
   };
 
@@ -130,10 +128,10 @@ export function AssetsView() {
   };
 
   return (
-    <div className="space-y-6">
+    <PageShell>
       {/* 工作区信息 */}
       <div
-        className="rounded-xl overflow-hidden transition-all duration-200"
+        className="theme-surface rounded-lg overflow-hidden transition-all duration-200"
         style={cardStyle}
       >
         <div
@@ -189,7 +187,7 @@ export function AssetsView() {
 
       {/* 未分类资产箱 */}
       <div
-        className="rounded-xl overflow-hidden transition-all duration-200"
+        className="theme-surface rounded-lg overflow-hidden transition-all duration-200"
         style={cardStyle}
       >
         <div
@@ -235,7 +233,7 @@ export function AssetsView() {
               setDragActive(false);
             }}
             onDrop={handleDrop}
-            className="mb-5 rounded-xl border border-dashed px-5 py-6 flex items-center justify-between gap-4"
+            className="mb-5 rounded-lg border border-dashed px-5 py-6 flex items-center justify-between gap-4"
             style={{
               background: dragActive ? 'rgba(59, 130, 246, 0.08)' : theme.colors.background.tertiary,
               borderColor: dragActive ? theme.colors.primary[500] : theme.colors.border.default,
@@ -411,7 +409,7 @@ export function AssetsView() {
 
       {/* 文件索引 */}
       <div
-        className="rounded-xl overflow-hidden transition-all duration-200"
+        className="theme-surface rounded-lg overflow-hidden transition-all duration-200"
         style={cardStyle}
       >
         <div
@@ -547,7 +545,7 @@ export function AssetsView() {
           onConfirm={handleConfirm}
         />
       )}
-    </div>
+    </PageShell>
   );
 }
 

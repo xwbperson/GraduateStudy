@@ -10,9 +10,11 @@ import {
   Save,
   Trash2,
 } from 'lucide-react';
+import { SegmentedTabs, TwoPaneLayout, useSurfaceStyle } from '@/components/ui/PageLayout';
 import { useTheme } from '@/hooks/useTheme';
 import { useFileStore, type FileItem } from '@/stores/fileStore';
 import { useNavigationStore } from '@/stores/navigationStore';
+import { useToastStore } from '@/stores/toastStore';
 import { useViewStore } from '@/stores/viewStore';
 import { formatFileSize } from '@/lib/fileUtils';
 import {
@@ -241,8 +243,9 @@ function draftSignature(value: unknown): string {
 }
 
 export function ResearchView() {
-  const { theme, isGlass } = useTheme();
+  const { theme } = useTheme();
   const { target: navigationTarget, clearNavigationTarget, requestNavigation } = useNavigationStore();
+  const { showToast } = useToastStore();
   const { setView } = useViewStore();
   const {
     projects,
@@ -434,12 +437,7 @@ export function ResearchView() {
     setIssueDraft(issueToDraft(selectedIssue));
   }, [selectedIssue?.id]);
 
-  const cardStyle = {
-    background: theme.card.background,
-    border: `1px solid ${theme.card.border}`,
-    boxShadow: theme.card.shadow,
-    backdropFilter: isGlass ? theme.card.blur : undefined,
-  };
+  const cardStyle = useSurfaceStyle();
 
   const inputStyle = {
     background: theme.colors.background.tertiary,
@@ -451,7 +449,7 @@ export function ResearchView() {
 
   const ensureDesktopRuntime = () => {
     if (canUseDesktopRuntime()) return true;
-    alert('文件和数据库操作需要在 Graduate OS 桌面应用中使用。');
+    showToast('文件和数据库操作需要在 Graduate OS 桌面应用中使用。', 'warning');
     return false;
   };
 
@@ -747,7 +745,7 @@ export function ResearchView() {
   };
 
   return (
-    <div className="grid grid-cols-[340px_minmax(0,1fr)] gap-5 min-h-[720px]">
+    <>
       {projectContextMenu && (
         <div
           className="fixed z-50 w-[160px] overflow-hidden rounded-xl py-1 shadow-xl"
@@ -788,7 +786,10 @@ export function ResearchView() {
           </button>
         </div>
       )}
-      <section className="rounded-xl overflow-hidden" style={cardStyle}>
+      <TwoPaneLayout
+        minHeight={720}
+        sidebar={(
+      <section className="theme-surface rounded-xl overflow-hidden" style={cardStyle}>
         <div className="px-5 py-4 border-b flex items-center justify-between" style={{ borderColor: theme.colors.border.default }}>
           <div>
             <div className="text-sm font-semibold" style={{ color: theme.colors.foreground.primary }}>课题空间</div>
@@ -837,8 +838,10 @@ export function ResearchView() {
           )}
         </div>
       </section>
+        )}
+      >
 
-      <section className="rounded-xl overflow-hidden" style={cardStyle}>
+      <section className="theme-surface rounded-xl overflow-hidden" style={cardStyle}>
         {!selectedProject && projects.length === 0 ? (
           <div className="h-full flex items-center justify-center">
             <EmptyState label="选择或新建课题" hint="每个课题会拥有独立的概览、论文进度、实验、周报和问题记录。" />
@@ -868,22 +871,12 @@ export function ResearchView() {
                   </button>
                 </div>
               </div>
-              <div className="flex gap-2 mt-4 p-1 rounded-xl w-fit" style={{ background: theme.colors.background.tertiary }}>
-                {(Object.keys(tabLabels) as ResearchTab[]).map((tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setActiveTab(tab)}
-                    className="px-4 py-2 rounded-lg text-sm font-medium transition-all"
-                    style={{
-                      background: activeTab === tab ? theme.card.background : 'transparent',
-                      color: activeTab === tab ? theme.colors.foreground.primary : theme.colors.foreground.tertiary,
-                      boxShadow: activeTab === tab ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
-                    }}
-                  >
-                    {tabLabels[tab]}
-                  </button>
-                ))}
-              </div>
+              <SegmentedTabs
+                className="mt-4"
+                active={activeTab}
+                onChange={setActiveTab}
+                tabs={(Object.keys(tabLabels) as ResearchTab[]).map((tab) => ({ id: tab, label: tabLabels[tab] }))}
+              />
             </div>
 
             <div className="p-6">
@@ -958,9 +951,10 @@ export function ResearchView() {
           </>
         )}
       </section>
+      </TwoPaneLayout>
 
       {confirmRequest && <ConfirmDialog request={confirmRequest} onCancel={() => setConfirmRequest(null)} onConfirm={handleConfirm} />}
-    </div>
+    </>
   );
 }
 

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ExternalLink, FileText, Languages, Link2, Plus, Save, Trash2, Upload } from 'lucide-react';
+import { useSurfaceStyle } from '@/components/ui/PageLayout';
 import { useTheme } from '@/hooks/useTheme';
 import {
   Paper,
@@ -11,6 +12,7 @@ import {
 } from '@/stores/knowledgeStore';
 import { Note, useNoteStore } from '@/stores/noteStore';
 import { useFileStore } from '@/stores/fileStore';
+import { useToastStore } from '@/stores/toastStore';
 import { formatFileSize } from '@/lib/fileUtils';
 
 type ConfirmRequest = {
@@ -266,6 +268,7 @@ export function LiteratureView({ onOpenNotes, createRequestId }: { onOpenNotes: 
   const { papers, fetchPapers, addPaper, updatePaper, deletePaper } = useKnowledgeStore();
   const { notes, fetchNotes, createNote, loadNoteContent } = useNoteStore();
   const { files, fetchFiles, addFile } = useFileStore();
+  const { showToast } = useToastStore();
 
   const [selectedPaperId, setSelectedPaperId] = useState<string | null>(null);
   const [draft, setDraft] = useState<PaperDraft>(createEmptyPaper());
@@ -372,15 +375,11 @@ export function LiteratureView({ onOpenNotes, createRequestId }: { onOpenNotes: 
     color: theme.colors.foreground.primary,
   };
 
-  const cardStyle = {
-    background: theme.card.background,
-    border: `1px solid ${theme.colors.border.default}`,
-    boxShadow: theme.card.shadow,
-  };
+  const cardStyle = useSurfaceStyle();
 
   const ensureDesktopRuntime = () => {
     if (typeof window !== 'undefined' && window.electronAPI) return true;
-    alert('文件和数据库操作需要在 Graduate OS 桌面应用中使用。');
+    showToast('文件和数据库操作需要在 Graduate OS 桌面应用中使用。', 'warning');
     return false;
   };
 
@@ -541,7 +540,7 @@ export function LiteratureView({ onOpenNotes, createRequestId }: { onOpenNotes: 
 
   return (
     <div className="grid grid-cols-[360px_minmax(0,1fr)] gap-5 min-h-[680px]">
-      <section className="rounded-xl overflow-hidden" style={cardStyle}>
+      <section className="theme-surface rounded-xl overflow-hidden" style={cardStyle}>
         <div className="px-5 py-4 border-b flex items-center justify-between" style={{ borderColor: theme.colors.border.default }}>
           <div>
             <div className="text-sm font-semibold" style={{ color: theme.colors.foreground.primary }}>文献库</div>
@@ -603,7 +602,7 @@ export function LiteratureView({ onOpenNotes, createRequestId }: { onOpenNotes: 
         </div>
       </section>
 
-      <section className="rounded-xl p-6 space-y-5" style={cardStyle}>
+      <section className="theme-surface rounded-xl p-6 space-y-5" style={cardStyle}>
         {!selectedPaper && papers.length === 0 ? (
           <div className="h-full flex items-center justify-center">
             <EmptyState label="选择或新建文献" hint="管理论文原文、翻译文件和阅读笔记。" />

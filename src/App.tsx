@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ThemeProvider } from '@/components/ui/ThemeProvider';
+import { ToastViewport } from '@/components/ui/ToastViewport';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { Topbar } from '@/components/layout/Topbar';
 import { useTheme } from '@/hooks/useTheme';
@@ -21,6 +22,7 @@ import { ResearchView } from '@/features/research/ResearchView';
 import { AssetsView } from '@/features/assets/AssetsView';
 import { CareerView } from '@/features/career/CareerView';
 import { SettingsView } from '@/features/settings/SettingsView';
+import { WorkspaceOnboarding } from '@/features/onboarding/WorkspaceOnboarding';
 
 function isDesktopLaunch(): boolean {
   if (typeof window === 'undefined') return false;
@@ -70,6 +72,7 @@ function AppContent() {
   const [initialized, setInitialized] = useState(false);
   const [startupError, setStartupError] = useState('');
   const [reloadingWorkspace, setReloadingWorkspace] = useState(false);
+  const [settingWorkspace, setSettingWorkspace] = useState(false);
   const desktopLaunch = isDesktopLaunch();
 
   const fetchAllData = useCallback(async () => {
@@ -139,6 +142,45 @@ function AppContent() {
       setReloadingWorkspace(false);
     }
   }, [fetchAllData, rootPath, setRootPath]);
+
+  const handleInitialWorkspaceSetup = useCallback(async () => {
+    setSettingWorkspace(true);
+    setStartupError('');
+
+    try {
+      const hasElectronApi = await waitForElectronApi();
+      if (!hasElectronApi) {
+        setStartupError('文件和数据库操作需要在 Graduate OS 桌面应用中使用。');
+        return;
+      }
+
+      const selectedPath = await dbService.selectDirectory();
+      if (!selectedPath) return;
+
+      const switched = await dbService.setRootPath(selectedPath, false);
+      if (!switched) {
+        setStartupError('项目根目录设置失败，请确认该文件夹可访问后重试。');
+        return;
+      }
+
+      setRootPath(selectedPath);
+      const ready = await waitForDatabaseReady();
+      if (!ready) {
+        setStartupError('数据库暂时无法连接，请确认项目根目录可访问且没有旧窗口占用。');
+        return;
+      }
+
+      await fetchAllData();
+      setStartupError('');
+      setInitialized(true);
+    } catch (error) {
+      console.error('Failed to set initial workspace root:', error);
+      appLogger.error('handleInitialWorkspaceSetup: failed.', error instanceof Error ? error.message : String(error));
+      setStartupError('项目根目录设置失败，请查看日志后重试。');
+    } finally {
+      setSettingWorkspace(false);
+    }
+  }, [fetchAllData, setRootPath]);
 
   useEffect(() => {
     let cancelled = false;
@@ -216,20 +258,38 @@ function AppContent() {
     }
   };
 
+  const needsWorkspaceSetup = desktopLaunch && initialized && !rootPath;
+
+  if (needsWorkspaceSetup) {
+    return (
+      <div
+        className="min-h-screen transition-all duration-300"
+        style={{
+          background: theme.colors.background.primary,
+        }}
+      >
+        <WorkspaceOnboarding
+          busy={settingWorkspace}
+          error={startupError}
+          onSelectWorkspace={handleInitialWorkspaceSetup}
+        />
+        <ToastViewport />
+      </div>
+    );
+  }
+
   return (
     <div
       className="flex h-screen overflow-hidden transition-all duration-300"
       style={{
-        background: isGlass
-          ? 'linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 50%, #f5d5e0 100%)'
-          : theme.colors.background.primary,
+        background: theme.colors.background.primary,
       }}
     >
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0 relative z-10">
         <Topbar onReloadWorkspace={reloadWorkspaceData} reloadingWorkspace={reloadingWorkspace} />
         <main
-          className="flex-1 overflow-y-auto p-6 transition-all duration-200"
+          className="flex-1 overflow-y-auto px-5 py-5 transition-all duration-200"
           style={{
             background: isGlass ? 'transparent' : theme.colors.background.primary,
           }}
@@ -248,10 +308,13 @@ function AppContent() {
               </div>
             </div>
           ) : (
-            renderView()
+            <div className="mx-auto w-full max-w-[1500px]">
+              {renderView()}
+            </div>
           )}
         </main>
       </div>
+      <ToastViewport />
     </div>
   );
 }

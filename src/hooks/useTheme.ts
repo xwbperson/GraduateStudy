@@ -7,7 +7,7 @@ export function useTheme() {
     theme,
     themeName,
     setTheme,
-    isDark: themeName === 'dark',
+    isDark: themeName === 'dark' || themeName === 'monochrome',
     isGlass: themeName === 'glassmorphism',
   };
 }

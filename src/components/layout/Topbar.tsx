@@ -8,6 +8,7 @@ import { useFileStore } from '@/stores/fileStore';
 import { useResearchStore } from '@/stores/researchStore';
 import { useCareerStore } from '@/stores/careerStore';
 import { useNavigationStore } from '@/stores/navigationStore';
+import { useToastStore } from '@/stores/toastStore';
 import {
   Archive,
   BookOpen,
@@ -193,6 +194,7 @@ export function Topbar({ onReloadWorkspace, reloadingWorkspace = false }: Topbar
   const { theme, isGlass } = useTheme();
   const { activeView, setView } = useViewStore();
   const { requestNavigation } = useNavigationStore();
+  const { showToast } = useToastStore();
   const { plans, tasks, countdowns } = usePlanStore();
   const { papers, questions, inspirations, addQuestion, addInspiration } = useKnowledgeStore();
   const { notes, loadNoteContent } = useNoteStore();
@@ -493,7 +495,7 @@ export function Topbar({ onReloadWorkspace, reloadingWorkspace = false }: Topbar
 
   const ensureDesktopRuntime = () => {
     if (typeof window !== 'undefined' && window.electronAPI) return true;
-    alert('文件和数据库操作需要在 Graduate OS 桌面应用中使用。');
+    showToast('文件和数据库操作需要在 Graduate OS 桌面应用中使用。', 'warning');
     return false;
   };
 
@@ -646,28 +648,29 @@ export function Topbar({ onReloadWorkspace, reloadingWorkspace = false }: Topbar
   return (
     <>
     <header
-      className="h-16 flex items-center justify-between px-6 border-b transition-all duration-200"
+      className="h-[68px] flex items-center justify-between gap-5 px-5 border-b transition-all duration-200"
       style={{
         background: isGlass ? 'rgba(255, 255, 255, 0.12)' : theme.colors.background.secondary,
         borderColor: isGlass ? 'rgba(255,255,255,0.2)' : theme.colors.border.default,
         backdropFilter: isGlass ? 'blur(20px)' : undefined,
+        boxShadow: isGlass ? undefined : '0 1px 2px rgba(15, 23, 42, 0.04)',
       }}
     >
-      <div>
+      <div className="min-w-[220px]">
         <h2
-          className="text-lg font-semibold"
+          className="text-base font-semibold"
           style={{ color: theme.colors.foreground.primary }}
         >
           {meta.title}
         </h2>
         <p
-          className="text-sm"
+          className="mt-0.5 max-w-[420px] truncate text-xs"
           style={{ color: theme.colors.foreground.tertiary }}
         >
           {meta.subtitle}
         </p>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5">
         <button
           type="button"
           onClick={onReloadWorkspace}
@@ -684,7 +687,7 @@ export function Topbar({ onReloadWorkspace, reloadingWorkspace = false }: Topbar
         >
           <RefreshCw size={18} className={reloadingWorkspace ? 'animate-spin' : ''} />
         </button>
-        <div ref={searchRef} className="relative w-80">
+        <div ref={searchRef} className="relative w-[360px]">
           <Search
             size={16}
             className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
@@ -699,7 +702,7 @@ export function Topbar({ onReloadWorkspace, reloadingWorkspace = false }: Topbar
             }}
             onFocus={() => setSearchOpen(true)}
             placeholder="搜索文献、笔记、文件、课题..."
-            className="w-full rounded-lg py-2 pl-9 pr-9 text-sm transition-all duration-200"
+            className="h-10 w-full rounded-lg py-2 pl-9 pr-9 text-sm transition-all duration-200"
             style={{
               background: isGlass ? 'rgba(255, 255, 255, 0.2)' : theme.colors.background.tertiary,
               border: `1px solid ${isGlass ? 'rgba(255,255,255,0.3)' : theme.colors.border.default}`,
@@ -775,7 +778,7 @@ export function Topbar({ onReloadWorkspace, reloadingWorkspace = false }: Topbar
         <button
           type="button"
           onClick={() => setQuickOpen(true)}
-          className="px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200"
+          className="h-10 px-4 rounded-lg text-sm font-medium transition-all duration-200"
           style={{
             background: isGlass ? 'rgba(255, 255, 255, 0.12)' : theme.button.secondary.background,
             color: theme.button.secondary.text,
@@ -788,7 +791,7 @@ export function Topbar({ onReloadWorkspace, reloadingWorkspace = false }: Topbar
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
-          className="px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200"
+          className="h-10 px-4 rounded-lg text-sm font-medium transition-all duration-200"
           style={{
             background: isGlass ? 'rgba(99, 102, 241, 0.3)' : theme.button.primary.background,
             color: isGlass ? '#4338ca' : theme.button.primary.text,

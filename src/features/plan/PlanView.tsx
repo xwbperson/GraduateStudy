@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { PageShell, SegmentedTabs } from '@/components/ui/PageLayout';
 import { useTheme } from '@/hooks/useTheme';
 import { usePlanStore, PlanType, Plan, Task, TaskPriority, TaskStatus, Countdown, CountdownStatus } from '@/stores/planStore';
 import { useNavigationStore } from '@/stores/navigationStore';
@@ -330,21 +331,17 @@ export function PlanView() {
   const inputStyle = { background: theme.colors.background.tertiary, border: `1px solid ${theme.colors.border.default}`, color: theme.colors.foreground.primary };
 
   return (
-    <div className="space-y-6">
+    <PageShell>
       {/* 标签页切换 */}
-      <div className="flex gap-2 p-1 rounded-xl" style={{ background: theme.colors.background.tertiary, width: 'fit-content' }}>
-        {[
+      <SegmentedTabs
+        active={activeTab}
+        onChange={setActiveTab}
+        tabs={[
           { id: 'plans' as const, label: '计划管理' },
           { id: 'tasks' as const, label: '待办任务' },
           { id: 'countdowns' as const, label: '倒计时' },
-        ].map((tab) => (
-          <button key={tab.id} onClick={() => setActiveTab(tab.id)}
-            className="px-5 py-2.5 rounded-lg text-sm font-medium transition-all duration-200"
-            style={{ background: activeTab === tab.id ? theme.card.background : 'transparent', color: activeTab === tab.id ? theme.colors.foreground.primary : theme.colors.foreground.tertiary, boxShadow: activeTab === tab.id ? '0 1px 3px rgba(0,0,0,0.1)' : 'none' }}>
-            {tab.label}
-          </button>
-        ))}
-      </div>
+        ]}
+      />
 
       {/* 计划管理 */}
       {activeTab === 'plans' && (
@@ -602,14 +599,14 @@ export function PlanView() {
           onConfirm={handleConfirm}
         />
       )}
-    </div>
+    </PageShell>
   );
 }
 
 function EmptyState({ icon, title, description }: { icon: string; title: string; description: string }) {
   const { theme } = useTheme();
   return (
-    <div className="text-center py-16 rounded-2xl" style={{ background: theme.card.background, border: `1px dashed ${theme.colors.border.default}` }}>
+    <div className="text-center py-14 rounded-lg" style={{ background: theme.card.background, border: `1px dashed ${theme.colors.border.default}` }}>
       <div className="text-4xl mb-4">{icon}</div>
       <p className="font-medium mb-1" style={{ color: theme.colors.foreground.primary }}>{title}</p>
       <p className="text-sm" style={{ color: theme.colors.foreground.tertiary }}>{description}</p>
@@ -622,8 +619,8 @@ function PlanCard({ plan, onEdit, onDelete }: { plan: Plan; onEdit: (plan: Plan)
   const status = statusConfig[plan.status] || statusConfig.planned;
 
   return (
-    <div className="group p-5 rounded-xl transition-all duration-200 hover:shadow-md cursor-pointer"
-      style={{ background: theme.card.background, border: `1px solid ${theme.colors.border.default}` }}>
+    <div className="group p-5 rounded-lg transition-all duration-200 hover:shadow-md cursor-pointer"
+      style={{ background: theme.card.background, border: `1px solid ${theme.colors.border.default}`, borderLeft: `3px solid ${theme.colors.primary[500]}` }}>
       <div className="flex items-start gap-4">
         <div className="flex-1 min-w-0">
           <h4 className="text-base font-semibold mb-1 truncate" style={{ color: theme.colors.foreground.primary }}>{plan.title}</h4>
@@ -671,7 +668,7 @@ function TaskCard({ task, plan, onToggle, onEdit, onDelete }: { task: Task; plan
   const isDone = task.status === 'done';
 
   return (
-    <div className="group flex items-start gap-4 p-4 rounded-xl transition-all duration-200 hover:shadow-md"
+    <div className="group flex items-start gap-4 p-4 rounded-lg transition-all duration-200 hover:shadow-md"
       style={{ background: theme.card.background, border: `1px solid ${theme.colors.border.default}`, opacity: isDone ? 0.7 : 1 }}>
       <button onClick={() => onToggle(task.id)}
         className="flex-shrink-0 w-5 h-5 mt-0.5 rounded-md border-2 transition-all duration-200 flex items-center justify-center"
@@ -721,7 +718,7 @@ function CountdownCard({
 
   return (
     <div
-      className="group rounded-xl p-5 transition-all duration-200 hover:shadow-md"
+      className="group rounded-lg p-5 transition-all duration-200 hover:shadow-md"
       style={{
         background: theme.card.background,
         border: `1px solid ${theme.colors.border.default}`,

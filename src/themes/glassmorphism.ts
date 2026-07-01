@@ -39,13 +39,13 @@ export const glassmorphismTheme: Theme = {
   },
   card: {
     background: 'rgba(255, 255, 255, 0.18)',
-    border: '1px solid rgba(255, 255, 255, 0.35)',
-    shadow: '0 20px 60px rgba(80, 90, 160, 0.16)',
+    border: 'rgba(255, 255, 255, 0.35)',
+    shadow: '0 20px 60px rgba(80, 90, 160, 0.16), inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(60,50,100,0.06)',
     hover: {
       background: 'rgba(255, 255, 255, 0.22)',
-      border: '1px solid rgba(255, 255, 255, 0.45)',
+      border: 'rgba(255, 255, 255, 0.45)',
     },
-    blur: 'blur(24px)',
+    blur: 'blur(24px) saturate(170%)',
     opacity: 0.18,
   },
   button: {
@@ -57,7 +57,7 @@ export const glassmorphismTheme: Theme = {
     secondary: {
       background: 'rgba(255, 255, 255, 0.12)',
       text: '#2d3250',
-      border: '1px solid rgba(255, 255, 255, 0.35)',
+      border: 'rgba(255, 255, 255, 0.35)',
       hover: { background: 'rgba(255, 255, 255, 0.22)' },
     },
     ghost: {
@@ -93,7 +93,7 @@ export const glassmorphismTheme: Theme = {
   },
   input: {
     background: 'rgba(255, 255, 255, 0.32)',
-    border: '1px solid rgba(255, 255, 255, 0.35)',
+    border: 'rgba(255, 255, 255, 0.35)',
     text: '#1a1e33',
     placeholder: '#6b7194',
     focus: {

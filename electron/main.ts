@@ -1876,7 +1876,9 @@ async function createWindow() {
     devUrl.searchParams.set('desktop', '1');
     mainWindow.loadURL(devUrl.toString());
   } else {
-    mainWindow.loadFile(path.join(app.getAppPath(), 'dist', 'index.html'));
+    mainWindow.loadFile(path.join(app.getAppPath(), 'dist', 'index.html'), {
+      query: { desktop: '1' },
+    });
   }
   scheduleRendererWatchdog('createWindow-load');
 

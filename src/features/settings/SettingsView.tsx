@@ -1,4 +1,5 @@
-import { useState, useCallback, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, useCallback, type ChangeEvent } from 'react';
+import { PageShell, useSurfaceStyle } from '@/components/ui/PageLayout';
 import { useTheme } from '@/hooks/useTheme';
 import { themeList } from '@/themes';
 import { useWorkspaceStore } from '@/stores/workspaceStore';
@@ -8,13 +9,16 @@ import { useNoteStore } from '@/stores/noteStore';
 import { useFileStore } from '@/stores/fileStore';
 import { useCareerStore } from '@/stores/careerStore';
 import { useResearchStore } from '@/stores/researchStore';
+import { useToastStore } from '@/stores/toastStore';
 import { backupService, dbService } from '@/lib/dbService';
 
-const themeAvailability: Record<string, boolean> = {
-  light: true,
-  dark: false,
-  academic: false,
-  glassmorphism: false,
+const themeDescriptions: Record<string, string> = {
+  light: '清爽明亮，适合日常录入与长时间阅读。',
+  warm: '暖白底色配低饱和绿，适合夜间阅读和长时间写作。',
+  dark: '低亮深色，适合夜间整理文献和代码材料。',
+  academic: '纸张感和墨绿色强调，偏论文、资料和学术工作台。',
+  monochrome: '黑白高对比，接近命令行风格，适合强专注场景。',
+  glassmorphism: '渐变背景、磨砂玻璃和半透明层级，适合现代桌面体验。',
 };
 
 function formatBackupTime(isoTime: string): string {
@@ -32,6 +36,7 @@ function formatBackupTime(isoTime: string): string {
 export function SettingsView() {
   const { theme, themeName, setTheme } = useTheme();
   const { rootPath, setRootPath, setBackupInfo, getBackupInfo } = useWorkspaceStore();
+  const { showToast } = useToastStore();
   const { fetchPlans, fetchTasks, fetchCountdowns } = usePlanStore();
   const { fetchPapers, fetchQuestions, fetchInspirations } = useKnowledgeStore();
   const { fetchNotes } = useNoteStore();
@@ -42,7 +47,9 @@ export function SettingsView() {
   const [migrateTargetPath, setMigrateTargetPath] = useState('');
   const [backupBusy, setBackupBusy] = useState(false);
   const [backupMessage, setBackupMessage] = useState('');
+  const themeScrollerRef = useRef<HTMLDivElement | null>(null);
   const backupInfo = getBackupInfo(rootPath);
+  const cardStyle = useSurfaceStyle();
 
   // 重新加载所有数据
   const reloadAllData = useCallback(async () => {
@@ -73,10 +80,33 @@ export function SettingsView() {
 
   const handleThemeChange = (e: ChangeEvent<HTMLSelectElement>) => {
     const name = e.target.value;
-    if (themeAvailability[name]) {
-      setTheme(name);
-    }
+    setTheme(name);
   };
+
+  useEffect(() => {
+    const scroller = themeScrollerRef.current;
+    if (!scroller) return undefined;
+
+    const handleWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+
+      const maxScrollLeft = scroller.scrollWidth - scroller.clientWidth;
+      if (maxScrollLeft <= 0) return;
+
+      const scrollingLeft = event.deltaY < 0;
+      const scrollingRight = event.deltaY > 0;
+      const atLeftEdge = scroller.scrollLeft <= 0;
+      const atRightEdge = scroller.scrollLeft >= maxScrollLeft - 1;
+
+      if ((scrollingLeft && atLeftEdge) || (scrollingRight && atRightEdge)) return;
+
+      event.preventDefault();
+      scroller.scrollLeft += event.deltaY;
+    };
+
+    scroller.addEventListener('wheel', handleWheel, { passive: false });
+    return () => scroller.removeEventListener('wheel', handleWheel);
+  }, []);
 
   // 选择新项目（不复制当前工作区）
   const handleSelectProject = async () => {
@@ -92,6 +122,7 @@ export function SettingsView() {
       }
     } catch (error) {
       console.error('选择文件夹失败:', error);
+      showToast('选择文件夹失败，请重试。', 'error');
     }
   };
 
@@ -105,6 +136,7 @@ export function SettingsView() {
       }
     } catch (error) {
       console.error('选择文件夹失败:', error);
+      showToast('选择文件夹失败，请重试。', 'error');
     }
   };
 
@@ -120,9 +152,10 @@ export function SettingsView() {
       setMigrateTargetPath('');
       // 3. 等待数据加载完成
       await reloadAllData();
-      alert('项目数据已成功转移到新目录');
+      showToast('项目数据已成功转移到新目录。', 'success');
     } catch (error) {
       console.error('转移项目数据失败:', error);
+      showToast('转移项目数据失败，请查看日志。', 'error');
     }
   };
 
@@ -145,6 +178,7 @@ export function SettingsView() {
     } catch (error) {
       console.error('创建备份失败:', error);
       setBackupMessage('创建备份失败，请查看日志。');
+      showToast('创建备份失败，请查看日志。', 'error');
     } finally {
       setBackupBusy(false);
     }
@@ -171,13 +205,14 @@ export function SettingsView() {
     } catch (error) {
       console.error('恢复备份失败:', error);
       setBackupMessage('恢复备份失败，请查看日志。');
+      showToast('恢复备份失败，请查看日志。', 'error');
     } finally {
       setBackupBusy(false);
     }
   };
 
   return (
-    <div className="space-y-6">
+    <PageShell>
       {/* 转移项目数据确认对话框 */}
       {showMigrateDialog && (
         <div
@@ -232,8 +267,8 @@ export function SettingsView() {
 
       {/* 主题设置 */}
       <div
-        className="rounded-xl overflow-hidden"
-        style={{ background: theme.card.background, border: `1px solid ${theme.card.border}`, boxShadow: theme.card.shadow }}
+        className="theme-surface rounded-xl overflow-hidden"
+        style={cardStyle}
       >
         <div className="px-6 py-4" style={{ borderBottom: `1px solid ${theme.colors.border.default}` }}>
           <h3 className="text-lg font-semibold" style={{ color: theme.colors.foreground.primary }}>主题设置</h3>
@@ -252,34 +287,54 @@ export function SettingsView() {
               style={{ background: theme.input.background, border: `1px solid ${theme.input.border}`, color: theme.input.text, minWidth: '180px' }}
             >
               {themeList.map((t) => (
-                <option key={t.name} value={t.name} disabled={!themeAvailability[t.name]}>
-                  {t.label}{!themeAvailability[t.name] ? ' (开发中)' : ''}
+                <option key={t.name} value={t.name}>
+                  {t.label}
                 </option>
               ))}
             </select>
           </div>
-          <div className="mt-6 grid grid-cols-4 gap-3">
+          <div
+            ref={themeScrollerRef}
+            className="mt-6 flex gap-3 overflow-x-auto overscroll-x-contain pb-2"
+          >
             {themeList.map((t) => {
-              const isAvailable = themeAvailability[t.name];
               const isActive = themeName === t.name;
               return (
-                <div
+                <button
+                  type="button"
                   key={t.name}
-                  className="p-3 rounded-lg transition-all duration-200"
+                  className="w-[260px] flex-shrink-0 p-3 rounded-lg text-left transition-all duration-200"
                   style={{
                     background: isActive ? theme.colors.primary[50] : theme.colors.background.tertiary,
                     border: `2px solid ${isActive ? theme.colors.primary[500] : theme.colors.border.default}`,
-                    opacity: isAvailable ? 1 : 0.5,
-                    cursor: isAvailable ? 'pointer' : 'not-allowed',
+                    cursor: 'pointer',
                   }}
-                  onClick={() => isAvailable && setTheme(t.name)}
+                  onClick={() => setTheme(t.name)}
                 >
-                  <div className="w-full h-12 rounded mb-2" style={{ background: t.name === 'glassmorphism' ? 'linear-gradient(135deg, #818cf8, #c084fc, #f472b6)' : t.colors.primary[500] }} />
+                  <div
+                    className="w-full h-12 rounded mb-2 p-2"
+                    style={{
+                      background: t.colors.background.primary,
+                      border: `1px solid ${t.colors.border.default}`,
+                    }}
+                  >
+                    <div
+                      className="h-full rounded"
+                      style={{
+                        background: t.card.background,
+                        border: `1px solid ${t.card.border}`,
+                        boxShadow: t.name === 'glassmorphism' ? 'inset 0 1px 0 rgba(255,255,255,0.45)' : t.card.shadow,
+                        backdropFilter: t.name === 'glassmorphism' ? t.card.blur : undefined,
+                      }}
+                    />
+                  </div>
                   <div className="text-xs font-medium text-center" style={{ color: isActive ? theme.colors.primary[700] : theme.colors.foreground.secondary }}>
                     {t.label}
-                    {!isAvailable && <span className="block text-[10px]" style={{ color: theme.colors.foreground.tertiary }}>开发中</span>}
                   </div>
-                </div>
+                  <div className="mt-1 line-clamp-2 text-center text-[10px] leading-4" style={{ color: theme.colors.foreground.tertiary }}>
+                    {themeDescriptions[t.name]}
+                  </div>
+                </button>
               );
             })}
           </div>
@@ -288,8 +343,8 @@ export function SettingsView() {
 
       {/* 系统设置 */}
       <div
-        className="rounded-xl overflow-hidden"
-        style={{ background: theme.card.background, border: `1px solid ${theme.card.border}`, boxShadow: theme.card.shadow }}
+        className="theme-surface rounded-xl overflow-hidden"
+        style={cardStyle}
       >
         <div className="px-6 py-4" style={{ borderBottom: `1px solid ${theme.colors.border.default}` }}>
           <h3 className="text-lg font-semibold" style={{ color: theme.colors.foreground.primary }}>系统设置</h3>
@@ -401,8 +456,8 @@ export function SettingsView() {
 
       {/* 同步演进 */}
       <div
-        className="rounded-xl overflow-hidden"
-        style={{ background: theme.card.background, border: `1px solid ${theme.card.border}`, boxShadow: theme.card.shadow }}
+        className="theme-surface rounded-xl overflow-hidden"
+        style={cardStyle}
       >
         <div className="px-6 py-4" style={{ borderBottom: `1px solid ${theme.colors.border.default}` }}>
           <h3 className="text-lg font-semibold" style={{ color: theme.colors.foreground.primary }}>同步演进</h3>
@@ -435,6 +490,6 @@ export function SettingsView() {
           ))}
         </div>
       </div>
-    </div>
+    </PageShell>
   );
 }

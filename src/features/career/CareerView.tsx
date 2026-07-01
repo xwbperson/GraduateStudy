@@ -16,6 +16,7 @@ import {
   Trophy,
   X,
 } from 'lucide-react';
+import { PageShell, SegmentedTabs, useSurfaceStyle } from '@/components/ui/PageLayout';
 import { useTheme } from '@/hooks/useTheme';
 import {
   Achievement,
@@ -27,6 +28,7 @@ import {
 } from '@/stores/careerStore';
 import { useFileStore } from '@/stores/fileStore';
 import { useNavigationStore } from '@/stores/navigationStore';
+import { useToastStore } from '@/stores/toastStore';
 import { formatFileSize } from '@/lib/fileUtils';
 
 type ConfirmRequest = {
@@ -132,8 +134,9 @@ function draftSignature(value: unknown): string {
 }
 
 export function CareerView() {
-  const { theme, isGlass } = useTheme();
+  const { theme } = useTheme();
   const { target: navigationTarget, clearNavigationTarget } = useNavigationStore();
+  const { showToast } = useToastStore();
   const {
     achievements,
     materials,
@@ -361,12 +364,7 @@ export function CareerView() {
     return () => window.clearTimeout(timeoutId);
   }, [isDesktopRuntime, jobDraft, selectedJob, updateJob]);
 
-  const cardStyle = {
-    background: theme.card.background,
-    border: `1px solid ${theme.card.border}`,
-    boxShadow: theme.card.shadow,
-    backdropFilter: isGlass ? theme.card.blur : undefined,
-  };
+  const cardStyle = useSurfaceStyle();
 
   const inputStyle = {
     background: theme.colors.background.tertiary,
@@ -376,7 +374,7 @@ export function CareerView() {
 
   const ensureDesktopRuntime = () => {
     if (isDesktopRuntime) return true;
-    alert('文件和数据库操作需要在 Graduate OS 桌面应用中使用。');
+    showToast('文件和数据库操作需要在 Graduate OS 桌面应用中使用。', 'warning');
     return false;
   };
 
@@ -572,27 +570,17 @@ export function CareerView() {
   const achievementFiles = files.filter((file) => achievementDraft.fileIds.includes(file.id));
 
   return (
-    <div className="space-y-5">
+    <PageShell>
       <div className="flex items-center justify-between">
-        <div className="flex gap-2 p-1 rounded-xl" style={{ background: theme.colors.background.tertiary }}>
-          {[
+        <SegmentedTabs
+          active={activeTab}
+          onChange={setActiveTab}
+          tabs={[
             { id: 'achievements' as const, label: '成果库' },
             { id: 'materials' as const, label: '简历素材' },
             { id: 'jobs' as const, label: '求职看板' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className="px-4 py-2 rounded-lg text-sm font-medium transition-all"
-              style={{
-                background: activeTab === tab.id ? theme.colors.primary[500] : 'transparent',
-                color: activeTab === tab.id ? '#fff' : theme.colors.foreground.secondary,
-              }}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
+          ]}
+        />
         <div className="flex gap-2">
           <ActionButton onClick={handleCreateAchievement} label="新建成果" icon={<Trophy size={16} />} />
           <ActionButton onClick={handleCreateMaterial} label="新建素材" icon={<FileText size={16} />} />
@@ -647,7 +635,7 @@ export function CareerView() {
             )}
           </ListPanel>
 
-          <section className="rounded-xl p-6 space-y-5" style={cardStyle}>
+          <section className="theme-surface rounded-xl p-6 space-y-5" style={cardStyle}>
             {!selectedAchievement && achievements.length === 0 ? (
               <div className="h-full flex items-center justify-center">
                 <EmptyState label="选择或新建成果" hint="成果库保留原始经历和证明材料，后期可用于整理简历。" />
@@ -773,7 +761,7 @@ export function CareerView() {
             )}
           </ListPanel>
 
-          <section className="rounded-xl p-6 space-y-5" style={cardStyle}>
+          <section className="theme-surface rounded-xl p-6 space-y-5" style={cardStyle}>
             {!selectedMaterial && materials.length === 0 ? (
               <div className="h-full flex items-center justify-center">
                 <EmptyState label="选择或新建素材" hint="导入证书、论文、作品截图等文件，并记录可复用描述。" />
@@ -859,7 +847,7 @@ export function CareerView() {
             )}
           </ListPanel>
 
-          <section className="rounded-xl overflow-hidden" style={cardStyle}>
+          <section className="theme-surface rounded-xl overflow-hidden" style={cardStyle}>
             {!selectedJob && jobs.length === 0 ? (
               <div className="h-full flex items-center justify-center">
                 <EmptyState label="选择或新建职位" hint="右侧会显示职位详情、任职要求和技术栈。" />
@@ -975,7 +963,7 @@ export function CareerView() {
           onConfirm={handleConfirm}
         />
       )}
-    </div>
+    </PageShell>
   );
 }
 
@@ -1080,7 +1068,7 @@ function ActionButton({ onClick, label, icon }: { onClick: () => void; label: st
 function ListPanel({ title, subtitle, children, style }: { title: string; subtitle: string; children: ReactNode; style: React.CSSProperties }) {
   const { theme } = useTheme();
   return (
-    <section className="rounded-xl overflow-hidden" style={style}>
+    <section className="theme-surface rounded-xl overflow-hidden" style={style}>
       <div className="px-5 py-4 border-b" style={{ borderColor: theme.colors.border.default }}>
         <div className="text-sm font-semibold" style={{ color: theme.colors.foreground.primary }}>
           {title}

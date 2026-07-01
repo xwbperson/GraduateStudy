@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { Archive, Briefcase, CalendarClock, CheckCircle2, Clock, FileText, FlaskConical, Library, ListTodo } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
+import { PageShell, useSurfaceStyle } from '@/components/ui/PageLayout';
 import { useCareerStore } from '@/stores/careerStore';
 import { useFileStore } from '@/stores/fileStore';
 import { paperReadStatusConfig, useKnowledgeStore } from '@/stores/knowledgeStore';
@@ -48,7 +49,7 @@ function daysUntil(value: string): string {
 }
 
 export function DashboardView() {
-  const { theme, isGlass } = useTheme();
+  const { theme } = useTheme();
   const { setView } = useViewStore();
   const { requestNavigation } = useNavigationStore();
   const { tasks, countdowns } = usePlanStore();
@@ -60,12 +61,7 @@ export function DashboardView() {
   const { rootPath, getBackupInfo } = useWorkspaceStore();
   const backupInfo = getBackupInfo(rootPath);
 
-  const cardStyle = {
-    background: theme.card.background,
-    border: `1px solid ${theme.card.border}`,
-    boxShadow: theme.card.shadow,
-    backdropFilter: isGlass ? theme.card.blur : undefined,
-  };
+  const cardStyle = useSurfaceStyle();
 
   const sortedTasks = useMemo(
     () =>
@@ -163,15 +159,15 @@ export function DashboardView() {
   ];
 
   return (
-    <div className="space-y-5">
+    <PageShell>
       <div className="grid grid-cols-4 gap-4">
         {metrics.map((metric) => (
           <button
             key={metric.label}
             type="button"
             onClick={() => go(metric.view, metric.section)}
-            className="rounded-xl p-5 text-left transition-all duration-200 hover:-translate-y-0.5"
-            style={cardStyle}
+            className="rounded-lg p-5 text-left transition-all duration-200 hover:-translate-y-0.5"
+            style={{ ...cardStyle, borderTop: `3px solid ${theme.colors.primary[500]}` }}
           >
             <div className="flex items-center justify-between">
               <span className="text-sm" style={{ color: theme.colors.foreground.secondary }}>
@@ -190,7 +186,7 @@ export function DashboardView() {
       </div>
 
       <div className="grid grid-cols-[1.15fr_0.85fr] gap-5">
-        <section className="rounded-xl p-5" style={cardStyle}>
+        <section className="theme-surface rounded-lg p-5" style={cardStyle}>
           <SectionHeader icon={<Clock size={18} />} title="今日焦点" action="查看待办" onClick={() => go('plan', 'tasks')} />
           {focusItems.length === 0 ? (
             <EmptyLine text="暂无待处理任务，今天可以安排文献阅读或整理资产。" />
@@ -207,7 +203,7 @@ export function DashboardView() {
                 key={item.id}
                 type="button"
                 onClick={() => go('plan', 'countdowns')}
-                className="rounded-lg p-3 text-left"
+                className="rounded-md p-3 text-left"
                 style={{ background: theme.colors.background.tertiary }}
               >
                 <div className="truncate text-sm font-medium" style={{ color: theme.colors.foreground.primary }}>
@@ -221,7 +217,7 @@ export function DashboardView() {
           </div>
         </section>
 
-        <section className="rounded-xl p-5" style={cardStyle}>
+        <section className="theme-surface rounded-lg p-5" style={cardStyle}>
           <SectionHeader icon={<FlaskConical size={18} />} title="科研推进" action="进入课题" onClick={() => go('research', 'overview')} />
           {activeProjects.length === 0 ? (
             <EmptyLine text="还没有进行中的课题，可以先在科研项目空间新建课题。" />
@@ -242,7 +238,7 @@ export function DashboardView() {
                       entityId: project.id,
                     })
                   }
-                  className="w-full rounded-lg p-3 text-left"
+                  className="w-full rounded-md p-3 text-left"
                   style={{ background: theme.colors.background.tertiary }}
                 >
                   <div className="flex items-center justify-between gap-3">
@@ -264,14 +260,14 @@ export function DashboardView() {
       </div>
 
       <div className="grid grid-cols-3 gap-5">
-        <section className="rounded-xl p-5" style={cardStyle}>
+        <section className="theme-surface rounded-lg p-5" style={cardStyle}>
           <SectionHeader icon={<Library size={18} />} title="知识更新" action="打开知识库" onClick={() => go('knowledge', 'literature')} />
           <div className="mt-4 space-y-2">
             {recentKnowledge.length === 0 ? <EmptyLine text="暂无文献、笔记、问题或灵感记录。" /> : recentKnowledge.map((item) => <ItemButton key={`${item.entityType}-${item.id}`} item={item} onClick={() => navigate(item)} />)}
           </div>
         </section>
 
-        <section className="rounded-xl p-5" style={cardStyle}>
+        <section className="theme-surface rounded-lg p-5" style={cardStyle}>
           <SectionHeader icon={<CalendarClock size={18} />} title="科研记录" action="查看记录" onClick={() => go('research', 'experiments')} />
           <div className="mt-4 grid grid-cols-3 gap-2">
             <MiniStat label="实验" value={experiments.length} />
@@ -309,7 +305,7 @@ export function DashboardView() {
           </div>
         </section>
 
-        <section className="rounded-xl p-5" style={cardStyle}>
+        <section className="theme-surface rounded-lg p-5" style={cardStyle}>
           <SectionHeader icon={<Briefcase size={18} />} title="成果求职" action="打开空间" onClick={() => go('career', 'jobs')} />
           <div className="mt-4 grid grid-cols-3 gap-2">
             <MiniStat label="成果" value={achievements.length} />
@@ -345,7 +341,7 @@ export function DashboardView() {
           </div>
         </section>
       </div>
-    </div>
+    </PageShell>
   );
 }
 

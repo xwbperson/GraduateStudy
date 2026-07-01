@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Graduate OS PRD 静态页面设计</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f6f7f5;
+      --surface: #ffffff;
+      --surface-muted: #f1f4f0;
+      --surface-well: #eef3ef;
+      --text: #20251f;
+      --text-soft: #5c645c;
+      --text-faint: #7d857d;
+      --line: rgba(32, 37, 31, 0.11);
+      --line-strong: rgba(32, 37, 31, 0.18);
+      --primary: #2f6f62;
+      --primary-strong: #23584e;
+      --primary-soft: #e2f0eb;
+      --blue: #2f5f9f;
+      --blue-soft: #e7eefb;
+      --amber: #9a6a19;
+      --amber-soft: #f7eedb;
+      --red: #a84242;
+      --red-soft: #f7e7e5;
+      --violet: #6354a4;
+      --violet-soft: #ece9f7;
+      --radius: 8px;
+      --shadow: 0 14px 36px rgba(32, 37, 31, 0.08);
+      --sidebar: #24312b;
+      --sidebar-soft: rgba(255, 255, 255, 0.07);
+      --sidebar-text: #ecf2ed;
+      --sidebar-muted: rgba(236, 242, 237, 0.64);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--text);
+      font-family: "Inter", "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .app {
+      isolation: isolate;
+      min-height: 100dvh;
+      display: grid;
+      grid-template-columns: 264px minmax(0, 1fr);
+      background:
+        radial-gradient(circle at top left, rgba(47, 111, 98, 0.08), transparent 28rem),
+        var(--canvas);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+      background: var(--sidebar);
+      color: var(--sidebar-text);
+      padding: 18px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 8px;
+      background: #f1f7f2;
+      color: #22352d;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0;
+      flex: 0 0 auto;
+    }
+
+    .brand-title {
+      min-width: 0;
+    }
+
+    .brand-title strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .brand-title span {
+      display: block;
+      margin-top: 2px;
+      color: var(--sidebar-muted);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .side-label {
+      margin: 0 8px;
+      color: var(--sidebar-muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .nav-list {
+      display: grid;
+      gap: 4px;
+    }
+
+    .nav-btn {
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: rgba(236, 242, 237, 0.78);
+      padding: 9px 10px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .nav-btn.is-active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .nav-btn svg {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 auto;
+      stroke-width: 1.9;
+    }
+
+    .nav-btn span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sidebar-panel {
+      margin-top: auto;
+      display: grid;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--sidebar-soft);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .sidebar-panel strong {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .sidebar-panel p {
+      margin: 0;
+      color: var(--sidebar-muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .shell {
+      min-width: 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    .mobile-bar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(246, 247, 245, 0.92);
+      padding: 12px 14px;
+      backdrop-filter: blur(12px);
+    }
+
+    .icon-btn {
+      position: relative;
+      display: inline-grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(32, 37, 31, 0.36);
+    }
+
+    .mobile-drawer.is-open {
+      display: block;
+    }
+
+    .mobile-panel {
+      width: min(320px, calc(100vw - 36px));
+      height: 100%;
+      background: var(--sidebar);
+      color: var(--sidebar-text);
+      padding: 18px 14px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 18px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(246, 247, 245, 0.88);
+      padding: 18px 24px;
+      backdrop-filter: blur(14px);
+    }
+
+    .page-heading {
+      min-width: 0;
+      display: grid;
+      gap: 4px;
+    }
+
+    .page-heading h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .page-heading p {
+      margin: 0;
+      color: var(--text-soft);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-box {
+      position: relative;
+      width: min(360px, 34vw);
+      min-width: 220px;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      width: 16px;
+      height: 16px;
+      transform: translateY(-50%);
+      color: var(--text-faint);
+      pointer-events: none;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 36px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 0 12px 0 34px;
+      outline: 1px solid var(--line);
+      font-size: 14px;
+    }
+
+    .search-box input:focus {
+      outline: 2px solid rgba(47, 111, 98, 0.38);
+      outline-offset: -1px;
+    }
+
+    .btn {
+      display: inline-flex;
+      height: 36px;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 auto;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-strong);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-muted);
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 312px;
+      gap: 22px;
+      padding: 22px 24px 30px;
+    }
+
+    .main-content {
+      min-width: 0;
+    }
+
+    .context-rail {
+      position: sticky;
+      top: 96px;
+      align-self: start;
+      display: grid;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.is-active {
+      display: grid;
+      gap: 22px;
+    }
+
+    .section {
+      display: grid;
+      gap: 14px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .section-heading p {
+      margin: 4px 0 0;
+      color: var(--text-soft);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .surface {
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .surface-elevated {
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow), 0 0 0 1px rgba(32, 37, 31, 0.06);
+    }
+
+    .well {
+      border-radius: var(--radius);
+      background: var(--surface-muted);
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .metric-grid {
+      container-type: inline-size;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .metric {
+      min-width: 0;
+      padding: 16px;
+      border-left: 1px solid var(--line);
+    }
+
+    .metric:first-child {
+      border-left: 0;
+    }
+
+    .metric dt {
+      overflow: hidden;
+      color: var(--text-soft);
+      font-size: 13px;
+      font-weight: 500;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .metric dd {
+      margin: 8px 0 0;
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+    }
+
+    .metric-value {
+      font-size: 26px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-note {
+      color: var(--text-faint);
+      font-size: 13px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .panel {
+      display: grid;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .panel h3 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .panel p {
+      margin: 0;
+      color: var(--text-soft);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      width: fit-content;
+      max-width: 100%;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--text-soft);
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.1;
+      white-space: nowrap;
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .badge[data-tone="green"] {
+      background: var(--primary-soft);
+      color: var(--primary-strong);
+    }
+
+    .badge[data-tone="blue"] {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .badge[data-tone="amber"] {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .badge[data-tone="red"] {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    .badge[data-tone="violet"] {
+      background: var(--violet-soft);
+      color: var(--violet);
+    }
+
+    .item-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .list-item.is-clickable:hover {
+      background: #fbfcfa;
+    }
+
+    .item-main {
+      min-width: 0;
+      display: grid;
+      gap: 4px;
+    }
+
+    .item-main strong {
+      display: block;
+      overflow: hidden;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .item-main span {
+      display: block;
+      color: var(--text-soft);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .progress-track {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(32, 37, 31, 0.1);
+    }
+
+    .progress-bar {
+      display: block;
+      width: var(--value);
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), var(--blue));
+    }
+
+    .data-chain {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(76px, 1fr));
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 2px 4px;
+    }
+
+    .chain-step {
+      min-width: 76px;
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 10px;
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .chain-step strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .chain-step span {
+      display: block;
+      margin-top: 5px;
+      color: var(--text-faint);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tab-btn {
+      border-radius: 8px 8px 0 0;
+      background: transparent;
+      color: var(--text-soft);
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(32, 37, 31, 0.04);
+    }
+
+    .tab-btn.is-active {
+      color: var(--primary-strong);
+      background: var(--primary-soft);
+    }
+
+    .tab-panel {
+      display: none;
+      padding-top: 14px;
+    }
+
+    .tab-panel.is-active {
+      display: grid;
+      gap: 14px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: transparent;
+    }
+
+    th,
+    td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    th {
+      color: var(--text-soft);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    td {
+      color: var(--text);
+    }
+
+    tbody tr[data-detail] {
+      cursor: pointer;
+    }
+
+    tbody tr[data-detail]:hover {
+      background: rgba(47, 111, 98, 0.05);
+    }
+
+    .prose-preview {
+      display: grid;
+      gap: 10px;
+      border-radius: 8px;
+      background: #17211d;
+      color: #edf5ee;
+      padding: 16px;
+    }
+
+    .prose-preview h3 {
+      margin: 0;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .prose-preview p,
+    .prose-preview li {
+      margin: 0;
+      color: rgba(237, 245, 238, 0.76);
+      font-size: 14px;
+      line-height: 1.75;
+    }
+
+    .prose-preview ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .kanban {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(190px, 1fr));
+      gap: 12px;
+      overflow-x: auto;
+    }
+
+    .kanban-col {
+      min-height: 260px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      padding: 12px;
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .kanban-col h3 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .kanban-card {
+      display: grid;
+      gap: 5px;
+      margin-top: 8px;
+      border-radius: 8px;
+      background: var(--surface);
+      padding: 10px;
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .kanban-card strong {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .kanban-card span {
+      color: var(--text-soft);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .settings-list {
+      display: grid;
+    }
+
+    .settings-row {
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 18px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .settings-row:first-child {
+      padding-top: 0;
+    }
+
+    .settings-row:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .settings-row dt {
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .settings-row dd {
+      margin: 0;
+      color: var(--text-soft);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .input {
+      width: 100%;
+      height: 36px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 0 10px;
+      outline: 1px solid var(--line);
+      font-size: 14px;
+    }
+
+    .input:focus {
+      outline: 2px solid rgba(47, 111, 98, 0.38);
+      outline-offset: -1px;
+    }
+
+    .rail-card {
+      display: grid;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .rail-card h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .rail-card p {
+      margin: 0;
+      color: var(--text-soft);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .relation-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .relation {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 0;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .relation:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 80;
+      max-width: min(360px, calc(100vw - 32px));
+      border-radius: 8px;
+      background: #20251f;
+      color: #ffffff;
+      padding: 11px 13px;
+      font-size: 13px;
+      line-height: 1.5;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @container (max-width: 760px) {
+      .metric-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .metric:nth-child(odd) {
+        border-left: 0;
+      }
+
+      .metric:nth-child(n + 3) {
+        border-top: 1px solid var(--line);
+      }
+    }
+
+    @media (max-width: 1180px) {
+      .content-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .context-rail {
+        position: static;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 920px) {
+      .app {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .mobile-bar {
+        display: flex;
+      }
+
+      .topbar {
+        position: static;
+        grid-template-columns: 1fr;
+        padding: 16px 16px;
+      }
+
+      .top-actions {
+        align-items: stretch;
+        flex-wrap: wrap;
+      }
+
+      .search-box {
+        width: 100%;
+        min-width: 0;
+        flex: 1 1 100%;
+      }
+
+      .content-grid {
+        padding: 16px;
+      }
+
+      .grid-2,
+      .grid-3,
+      .split,
+      .context-rail {
+        grid-template-columns: 1fr;
+      }
+
+      .settings-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .metric {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .metric:first-child {
+        border-top: 0;
+      }
+
+      .section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .top-actions {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="主导航">
+      <a class="brand" href="#" aria-label="Homepage">
+        <span class="brand-mark">GO</span>
+        <span class="brand-title">
+          <strong>Graduate OS</strong>
+          <span>研究生科研过程资产管理系统</span>
+        </span>
+      </a>
+
+      <div>
+        <p class="side-label">工作空间</p>
+        <nav class="nav-list" data-nav>
+          <button class="nav-btn is-active" type="button" data-view-target="dashboard">
+            <i data-lucide="layout-dashboard"></i><span>总览空间</span>
+          </button>
+          <button class="nav-btn" type="button" data-view-target="knowledge">
+            <i data-lucide="book-open"></i><span>学术知识空间</span>
+          </button>
+          <button class="nav-btn" type="button" data-view-target="research">
+            <i data-lucide="flask-conical"></i><span>科研项目空间</span>
+          </button>
+          <button class="nav-btn" type="button" data-view-target="assets">
+            <i data-lucide="folder-open"></i><span>资产文件空间</span>
+          </button>
+          <button class="nav-btn" type="button" data-view-target="career">
+            <i data-lucide="briefcase-business"></i><span>成果求职空间</span>
+          </button>
+          <button class="nav-btn" type="button" data-view-target="settings">
+            <i data-lucide="settings"></i><span>设置与同步</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-panel">
+        <strong>第一版边界</strong>
+        <p>Windows 本地可用，先跑通规划、文献、笔记、课题、实验、文件、周报和备份。</p>
+        <button class="btn btn-secondary" type="button" data-action="toast" data-message="备份包入口保留为静态展示。">
+          <i data-lucide="archive"></i><span>备份包</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+      <div class="mobile-panel">
+        <a class="brand" href="#" aria-label="Homepage">
+          <span class="brand-mark">GO</span>
+          <span class="brand-title">
+            <strong>Graduate OS</strong>
+            <span>研究生科研过程资产管理系统</span>
+          </span>
+        </a>
+        <nav class="nav-list" data-nav>
+          <button class="nav-btn is-active" type="button" data-view-target="dashboard">
+            <i data-lucide="layout-dashboard"></i><span>总览空间</span>
+          </button>
+          <button class="nav-btn" type="button" data-view-target="knowledge">
+            <i data-lucide="book-open"></i><span>学术知识空间</span>
+          </button>
+          <button class="nav-btn" type="button" data-view-target="research">
+            <i data-lucide="flask-conical"></i><span>科研项目空间</span>
+          </button>
+          <button class="nav-btn" type="button" data-view-target="assets">
+            <i data-lucide="folder-open"></i><span>资产文件空间</span>
+          </button>
+          <button class="nav-btn" type="button" data-view-target="career">
+            <i data-lucide="briefcase-business"></i><span>成果求职空间</span>
+          </button>
+          <button class="nav-btn" type="button" data-view-target="settings">
+            <i data-lucide="settings"></i><span>设置与同步</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <main class="shell">
+      <div class="mobile-bar">
+        <button class="icon-btn" type="button" id="openMobileNav" aria-label="打开导航">
+          <i data-lucide="menu"></i>
+        </button>
+        <span class="brand-title">
+          <strong>Graduate OS</strong>
+          <span>本地优先科研闭环</span>
+        </span>
+        <button class="icon-btn" type="button" data-action="toast" data-message="快速记录入口保留为静态展示。" aria-label="快速记录">
+          <i data-lucide="plus"></i>
+        </button>
+      </div>
+
+      <header class="topbar">
+        <div class="page-heading">
+          <h1 id="pageTitle">总览空间</h1>
+          <p id="pageSubtitle">聚合今日任务、本周科研推进、未分类资产和备份状态。</p>
+        </div>
+        <div class="top-actions">
+          <label class="search-box">
+            <i data-lucide="search"></i>
+            <input type="search" name="global_search" aria-label="搜索文献、笔记、文件、课题" placeholder="搜索文献、笔记、文件、课题" />
+          </label>
+          <button class="btn btn-secondary" type="button" data-action="toast" data-message="快速记录入口保留为静态展示。">
+            <i data-lucide="pen-line"></i><span>快速记录</span>
+          </button>
+          <button class="btn btn-primary" type="button" data-action="toast" data-message="新建入口保留为静态展示。">
+            <i data-lucide="plus"></i><span>新建</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content-grid">
+        <div class="main-content">
+          <section class="view is-active" id="view-dashboard" data-view="dashboard">
+            <dl class="metric-grid">
+              <div class="metric">
+                <dt>学期计划完成度</dt>
+                <dd><span class="metric-value">42%</span><span class="metric-note">研一上</span></dd>
+              </div>
+              <div class="metric">
+                <dt>本周关键任务</dt>
+                <dd><span class="metric-value">3</span><span class="metric-note">需要处理</span></dd>
+              </div>
+              <div class="metric">
+                <dt>未分类资产</dt>
+                <dd><span class="metric-value">12</span><span class="metric-note">待归档</span></dd>
+              </div>
+              <div class="metric">
+                <dt>最近备份</dt>
+                <dd><span class="metric-value">2天</span><span class="metric-note">前</span></dd>
+              </div>
+            </dl>
+
+            <section class="section">
+              <div class="section-heading">
+                <div>
+                  <h2>科研数据链</h2>
+                  <p>第一版围绕计划、任务、课题、文献、笔记、实验、文件、周报、成果和简历素材形成闭环。</p>
+                </div>
+              </div>
+              <div class="data-chain" aria-label="科研数据链">
+                <div class="chain-step"><strong>计划</strong><span>3 层级</span></div>
+                <div class="chain-step"><strong>任务</strong><span>18 项</span></div>
+                <div class="chain-step"><strong>课题</strong><span>2 个</span></div>
+                <div class="chain-step"><strong>文献</strong><span>126 篇</span></div>
+                <div class="chain-step"><strong>笔记</strong><span>44 条</span></div>
+                <div class="chain-step"><strong>实验</strong><span>7 次</span></div>
+                <div class="chain-step"><strong>文件</strong><span>238 个</span></div>
+                <div class="chain-step"><strong>周报</strong><span>4 篇</span></div>
+                <div class="chain-step"><strong>成果</strong><span>9 条</span></div>
+                <div class="chain-step"><strong>简历</strong><span>3 版</span></div>
+              </div>
+            </section>
+
+            <section class="grid-2">
+              <div class="surface panel">
+                <div class="section-heading">
+                  <div>
+                    <h2>今日焦点</h2>
+                    <p>任务以行动和风险为主，不做信息堆叠。</p>
+                  </div>
+                </div>
+                <div class="item-list">
+                  <div class="list-item is-clickable" data-detail="完成无线异常检测综述精读|关联文献 5 篇，输出研究问题 2 个。">
+                    <div class="item-main">
+                      <strong>完成无线异常检测综述精读</strong>
+                      <span>关联文献 5 篇，输出研究问题 2 个。</span>
+                    </div>
+                    <span class="badge" data-tone="green">高优先级</span>
+                  </div>
+                  <div class="list-item is-clickable" data-detail="整理实验 07 的结果文件|截图、pcap 和日志仍在未分类资产箱。">
+                    <div class="item-main">
+                      <strong>整理实验 07 的结果文件</strong>
+                      <span>截图、pcap 和日志仍在未分类资产箱。</span>
+                    </div>
+                    <span class="badge" data-tone="amber">待归档</span>
+                  </div>
+                  <div class="list-item is-clickable" data-detail="补充第四周周报|需要加入导师反馈和下周实验计划。">
+                    <div class="item-main">
+                      <strong>补充第四周周报</strong>
+                      <span>需要加入导师反馈和下周实验计划。</span>
+                    </div>
+                    <span class="badge" data-tone="blue">周报</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="surface panel">
+                <div class="section-heading">
+                  <div>
+                    <h2>本周科研推进</h2>
+                    <p>围绕课题聚合文献、实验、文件和周报。</p>
+                  </div>
+                </div>
+                <div class="item-list">
+                  <div class="list-item">
+                    <div class="item-main">
+                      <strong>无线异常流量检测</strong>
+                      <span>阶段：实验验证。阻塞：数据集标注不一致。</span>
+                      <span class="progress-track"><span class="progress-bar" style="--value: 58%"></span></span>
+                    </div>
+                    <span class="badge" data-tone="amber">58%</span>
+                  </div>
+                  <div class="list-item">
+                    <div class="item-main">
+                      <strong>Graduate OS 原型</strong>
+                      <span>阶段：PRD 和静态页面设计。</span>
+                      <span class="progress-track"><span class="progress-bar" style="--value: 72%"></span></span>
+                    </div>
+                    <span class="badge" data-tone="green">72%</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </section>
+
+          <section class="view" id="view-knowledge" data-view="knowledge">
+            <div class="split">
+              <aside class="surface panel">
+                <h2>筛选</h2>
+                <div class="item-list">
+                  <button class="list-item is-clickable" type="button" data-action="toast" data-message="筛选项保留为静态展示。">
+                    <span class="item-main"><strong>阅读状态</strong><span>未读、粗读、精读、已总结。</span></span>
+                  </button>
+                  <button class="list-item is-clickable" type="button" data-action="toast" data-message="筛选项保留为静态展示。">
+                    <span class="item-main"><strong>方向标签</strong><span>无线安全、异常检测、机器学习。</span></span>
+                  </button>
+                  <button class="list-item is-clickable" type="button" data-action="toast" data-message="筛选项保留为静态展示。">
+                    <span class="item-main"><strong>学习路线</strong><span>计算机网络、密码学、Linux、SDR。</span></span>
+                  </button>
+                </div>
+              </aside>
+
+              <div class="surface panel">
+                <div class="tabs" data-tabs="knowledgeTabs">
+                  <button class="tab-btn is-active" type="button" data-tab-target="papers">文献</button>
+                  <button class="tab-btn" type="button" data-tab-target="notes">笔记</button>
+                  <button class="tab-btn" type="button" data-tab-target="questions">问题池</button>
+                </div>
+
+                <div class="tab-panel is-active" data-tab-panel="papers">
+                  <div class="table-wrap">
+                    <table>
+                      <thead>
+                        <tr><th>标题</th><th>年份</th><th>状态</th><th>关联</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr data-detail="Wireless IDS Survey|已绑定 PDF，关联课题：无线异常流量检测。">
+                          <td>Wireless IDS Survey</td><td>2024</td><td><span class="badge" data-tone="green">精读</span></td><td>课题、笔记</td>
+                        </tr>
+                        <tr data-detail="Deep Learning for Traffic Anomaly|待补充复现实验记录。">
+                          <td>Deep Learning for Traffic Anomaly</td><td>2023</td><td><span class="badge" data-tone="amber">粗读</span></td><td>文献笔记</td>
+                        </tr>
+                        <tr data-detail="Open Dataset for Wireless Security|适合进入数据集管理。">
+                          <td>Open Dataset for Wireless Security</td><td>2022</td><td><span class="badge" data-tone="blue">已总结</span></td><td>数据集</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="tab-panel" data-tab-panel="notes">
+                  <div class="prose-preview">
+                    <h3>文献笔记模板预览</h3>
+                    <p>背景：无线流量异常检测需要处理设备异构、协议差异和授权边界。</p>
+                    <ul>
+                      <li>问题：现有数据集在真实授权环境中的泛化能力不足。</li>
+                      <li>方法：先建立轻量特征工程，再验证深度模型的增益。</li>
+                      <li>启发：课题应把可复现性和实验边界写成固定字段。</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="tab-panel" data-tab-panel="questions">
+                  <div class="item-list">
+                    <div class="list-item">
+                      <div class="item-main">
+                        <strong>不同设备指纹是否会影响异常检测泛化。</strong>
+                        <span>来源：Wireless IDS Survey。关联课题：无线异常流量检测。</span>
+                      </div>
+                      <span class="badge" data-tone="violet">高价值</span>
+                    </div>
+                    <div class="list-item">
+                      <div class="item-main">
+                        <strong>pcap 特征和流统计特征如何组合。</strong>
+                        <span>来源：实验 07。需要补充对照实验。</span>
+                      </div>
+                      <span class="badge" data-tone="blue">待验证</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="view-research" data-view="research">
+            <div class="split">
+              <aside class="surface panel">
+                <h2>课题卡片</h2>
+                <div class="item-list">
+                  <button class="list-item is-clickable" type="button" data-detail="无线异常流量检测|聚合文献 18 篇、实验 7 次、文件 38 个。">
+                    <span class="item-main"><strong>无线异常流量检测</strong><span>实验验证中，数据标注存在阻塞。</span></span>
+                    <span class="badge" data-tone="amber">58%</span>
+                  </button>
+                  <button class="list-item is-clickable" type="button" data-detail="Graduate OS 原型系统|聚合 PRD、静态页面、备份协议和成果素材。">
+                    <span class="item-main"><strong>Graduate OS 原型系统</strong><span>PRD 已完成，静态页面设计中。</span></span>
+                    <span class="badge" data-tone="green">72%</span>
+                  </button>
+                </div>
+              </aside>
+
+              <div class="surface panel">
+                <div class="tabs" data-tabs="researchTabs">
+                  <button class="tab-btn is-active" type="button" data-tab-target="overview">概览</button>
+                  <button class="tab-btn" type="button" data-tab-target="experiments">实验</button>
+                  <button class="tab-btn" type="button" data-tab-target="weekly">周报</button>
+                  <button class="tab-btn" type="button" data-tab-target="risks">风险</button>
+                </div>
+
+                <div class="tab-panel is-active" data-tab-panel="overview">
+                  <div class="grid-2">
+                    <div class="well panel">
+                      <h3>研究问题</h3>
+                      <p>在授权实验边界内，如何用可复现实验验证无线异常检测模型的泛化能力。</p>
+                    </div>
+                    <div class="well panel">
+                      <h3>技术路线</h3>
+                      <p>数据采集、特征提取、模型基线、对照实验、结果归档、论文方法章节。</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="tab-panel" data-tab-panel="experiments">
+                  <div class="table-wrap">
+                    <table>
+                      <thead>
+                        <tr><th>实验</th><th>授权状态</th><th>结果</th><th>关联文件</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr data-detail="实验 07|授权实验室环境，结果图和 pcap 已进入未分类资产箱。">
+                          <td>实验 07</td><td><span class="badge" data-tone="green">已授权</span></td><td>待复核</td><td>3 个</td>
+                        </tr>
+                        <tr data-detail="实验 08|待补充实验边界和数据集说明。">
+                          <td>实验 08</td><td><span class="badge" data-tone="amber">待确认</span></td><td>计划中</td><td>0 个</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="tab-panel" data-tab-panel="weekly">
+                  <div class="prose-preview">
+                    <h3>第四周周报草稿</h3>
+                    <p>本周完成：精读 5 篇无线异常检测文献，完成实验 07 初步复现。</p>
+                    <p>问题：不同设备采样差异导致结果不稳定，需要补充设备指纹字段。</p>
+                    <p>下周计划：归档实验文件，补充基线模型对照。</p>
+                  </div>
+                </div>
+
+                <div class="tab-panel" data-tab-panel="risks">
+                  <div class="item-list">
+                    <div class="list-item">
+                      <div class="item-main">
+                        <strong>数据集授权边界需要补充。</strong>
+                        <span>安全实验记录必须包含授权状态和实验边界。</span>
+                      </div>
+                      <span class="badge" data-tone="red">合规</span>
+                    </div>
+                    <div class="list-item">
+                      <div class="item-main">
+                        <strong>实验文件仍未归档。</strong>
+                        <span>3 个文件位于未分类资产箱。</span>
+                      </div>
+                      <span class="badge" data-tone="amber">文件</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="view-assets" data-view="assets">
+            <section class="grid-2">
+              <div class="surface panel">
+                <h2>Workspace Root</h2>
+                <dl class="settings-list">
+                  <div class="settings-row">
+                    <dt>Windows Root</dt>
+                    <dd>D:/GraduateOS/</dd>
+                  </div>
+                  <div class="settings-row">
+                    <dt>路径策略</dt>
+                    <dd>数据库保存相对路径，例如 papers/wireless-survey.pdf。</dd>
+                  </div>
+                </dl>
+              </div>
+              <div class="surface panel">
+                <h2>备份包状态</h2>
+                <div class="item-list">
+                  <div class="list-item">
+                    <div class="item-main">
+                      <strong>graduate-os-backup-2026-06-29.zip</strong>
+                      <span>data.db、markdown、files、manifest、checksums。</span>
+                    </div>
+                    <span class="badge" data-tone="green">已校验</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="section">
+              <div class="section-heading">
+                <div>
+                  <h2>未分类资产箱</h2>
+                  <p>承接 Windows 拖拽、下载目录扫描和后续 Android 上传素材。</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>文件</th><th>来源</th><th>建议归档</th><th>状态</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr data-detail="实验报错截图.png|建议归档到实验 07，来源为 Android 拍照上传。">
+                      <td>实验报错截图.png</td><td>Android</td><td>实验 07</td><td><span class="badge" data-tone="amber">待归档</span></td>
+                    </tr>
+                    <tr data-detail="wireless-security-survey.pdf|建议创建文献条目并绑定 PDF。">
+                      <td>wireless-security-survey.pdf</td><td>下载目录</td><td>文献中心</td><td><span class="badge" data-tone="blue">待建文献</span></td>
+                    </tr>
+                    <tr data-detail="语音灵感-80211.md|建议转为研究问题或创新点。">
+                      <td>语音灵感-80211.md</td><td>Android</td><td>问题池</td><td><span class="badge" data-tone="violet">待整理</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="section">
+              <div class="section-heading">
+                <div>
+                  <h2>文件索引</h2>
+                  <p>文件记录 hash、相对路径、关联对象和缺失状态。</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>文件名</th><th>相对路径</th><th>关联对象</th><th>状态</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr data-detail="wireless-survey.pdf|相对路径 papers/wireless-survey.pdf，关联文献。">
+                      <td>wireless-survey.pdf</td><td>papers/wireless-survey.pdf</td><td>文献</td><td><span class="badge" data-tone="green">已索引</span></td>
+                    </tr>
+                    <tr data-detail="exp07-result.png|相对路径 experiments/pcap/exp07-result.png，关联实验 07。">
+                      <td>exp07-result.png</td><td>experiments/pcap/exp07-result.png</td><td>实验 07</td><td><span class="badge" data-tone="green">已归档</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+
+          <section class="view" id="view-career" data-view="career">
+            <div class="surface panel">
+              <div class="tabs" data-tabs="careerTabs">
+                <button class="tab-btn is-active" type="button" data-tab-target="achievements">成果库</button>
+                <button class="tab-btn" type="button" data-tab-target="resume">简历素材</button>
+                <button class="tab-btn" type="button" data-tab-target="jobs">求职看板</button>
+              </div>
+
+              <div class="tab-panel is-active" data-tab-panel="achievements">
+                <div class="grid-3">
+                  <div class="well panel">
+                    <h3>论文成果</h3>
+                    <p>无线异常检测方法初稿，关联课题、文献笔记和实验 07。</p>
+                    <span class="badge" data-tone="amber">草稿</span>
+                  </div>
+                  <div class="well panel">
+                    <h3>工程项目</h3>
+                    <p>Graduate OS 原型系统，沉淀 PRD、界面设计和数据模型。</p>
+                    <span class="badge" data-tone="green">可写简历</span>
+                  </div>
+                  <div class="well panel">
+                    <h3>证书材料</h3>
+                    <p>六级证书扫描件，来自 Android 拍照上传，已进入成果库。</p>
+                    <span class="badge" data-tone="blue">已归档</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-panel" data-tab-panel="resume">
+                <div class="grid-2">
+                  <div class="surface panel">
+                    <h2>安全研发岗简历</h2>
+                    <p>突出网络安全、实验复现、Python、Scapy、PyTorch 和文件管理系统设计。</p>
+                    <button class="btn btn-secondary" type="button" data-action="toast" data-message="Typst 导出入口保留为静态展示。">
+                      <i data-lucide="file-output"></i><span>Typst 导出</span>
+                    </button>
+                  </div>
+                  <div class="prose-preview">
+                    <h3>项目经历素材</h3>
+                    <p>使用 Python、Scapy 和 PyTorch 搭建无线流量特征提取与异常检测实验流程。</p>
+                    <p>负责 pcap 数据采集、特征工程、模型训练和实验结果评估。</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-panel" data-tab-panel="jobs">
+                <div class="kanban">
+                  <div class="kanban-col">
+                    <h3>已收藏 <span class="badge">3</span></h3>
+                    <div class="kanban-card"><strong>安全研发实习生</strong><span>北京，偏工程落地。</span></div>
+                  </div>
+                  <div class="kanban-col">
+                    <h3>已投递 <span class="badge" data-tone="blue">2</span></h3>
+                    <div class="kanban-card"><strong>网络安全工程师</strong><span>已投递 3 天，待笔试。</span></div>
+                  </div>
+                  <div class="kanban-col">
+                    <h3>面试中 <span class="badge" data-tone="amber">1</span></h3>
+                    <div class="kanban-card"><strong>安全开发实习</strong><span>一面关注项目深挖。</span></div>
+                  </div>
+                  <div class="kanban-col">
+                    <h3>复盘 <span class="badge" data-tone="green">1</span></h3>
+                    <div class="kanban-card"><strong>实验室助研</strong><span>已通过，待确认时间。</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="view" id="view-settings" data-view="settings">
+            <section class="grid-2">
+              <div class="surface panel">
+                <h2>系统设置</h2>
+                <dl class="settings-list">
+                  <div class="settings-row">
+                    <dt>工作区根目录</dt>
+                    <dd><input class="input" name="workspace_root" aria-label="工作区根目录" value="D:/GraduateOS/" /></dd>
+                  </div>
+                  <div class="settings-row">
+                    <dt>备份策略</dt>
+                    <dd>第一版使用本地备份包，后续再进入 WebDAV 和结构化云同步。</dd>
+                  </div>
+                  <div class="settings-row">
+                    <dt>Typst 导出</dt>
+                    <dd>作为默认 PDF 输出方向，LaTeX 保留为高级外置选项。</dd>
+                  </div>
+                  <div class="settings-row">
+                    <dt>AI Provider</dt>
+                    <dd>默认关闭。未发表论文、实验数据和导师反馈不发送到云端。</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div class="surface panel">
+                <h2>同步演进</h2>
+                <div class="item-list">
+                  <div class="list-item">
+                    <div class="item-main"><strong>本地备份包</strong><span>第一版当前模式。</span></div>
+                    <span class="badge" data-tone="green">当前</span>
+                  </div>
+                  <div class="list-item">
+                    <div class="item-main"><strong>WebDAV 备份</strong><span>同步备份包，不同步运行中的 SQLite。</span></div>
+                    <span class="badge" data-tone="blue">后续</span>
+                  </div>
+                  <div class="list-item">
+                    <div class="item-main"><strong>结构化云同步</strong><span>UUID、version、deleted_at 和 sync_queue。</span></div>
+                    <span class="badge">长期</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </section>
+        </div>
+
+        <aside class="context-rail" aria-label="上下文信息">
+          <section class="surface-elevated rail-card">
+            <span class="badge" data-tone="green" id="railBadge">本地优先</span>
+            <h2 id="railTitle">科研闭环</h2>
+            <p id="railBody">当前原型强调第一版的本地科研闭环。点击导航、标签或列表行可切换静态上下文。</p>
+          </section>
+
+          <section class="surface rail-card">
+            <h2>关联对象</h2>
+            <div class="relation-list">
+              <div class="relation"><span>任务</span><span class="badge">18</span></div>
+              <div class="relation"><span>文献</span><span class="badge" data-tone="blue">126</span></div>
+              <div class="relation"><span>实验</span><span class="badge" data-tone="amber">7</span></div>
+              <div class="relation"><span>文件</span><span class="badge" data-tone="green">238</span></div>
+            </div>
+          </section>
+
+          <section class="surface rail-card">
+            <h2>第一版验收</h2>
+            <p>能创建工作区、导入文献、写 Markdown 笔记、创建课题、记录实验、生成周报、导出和导入备份包。</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script>
+    const pageMeta = {
+      dashboard: {
+        title: "总览空间",
+        subtitle: "聚合今日任务、本周科研推进、未分类资产和备份状态。",
+        railTitle: "科研闭环",
+        railBody: "当前原型强调第一版的本地科研闭环。点击导航、标签或列表行可切换静态上下文。",
+        badge: "本地优先"
+      },
+      knowledge: {
+        title: "学术知识空间",
+        subtitle: "管理文献、Markdown 笔记、研究问题和学习路线。",
+        railTitle: "知识输入",
+        railBody: "第一版优先支持手动录入、BibTeX/RIS 导入、PDF 绑定、阅读状态和显式关联。",
+        badge: "文献笔记"
+      },
+      research: {
+        title: "科研项目空间",
+        subtitle: "以课题卡片聚合实验、数据、文件、周报和导师反馈。",
+        railTitle: "课题卡片",
+        railBody: "课题是科研项目空间的核心对象，实验、周报和成果都从课题上下文中沉淀。",
+        badge: "课题聚合"
+      },
+      assets: {
+        title: "资产文件空间",
+        subtitle: "使用 Workspace Root、相对路径、hash 和未分类资产箱管理文件。",
+        railTitle: "文件可信",
+        railBody: "文件不只保存绝对路径。系统保存相对路径、hash、来源和业务关系。",
+        badge: "相对路径"
+      },
+      career: {
+        title: "成果求职空间",
+        subtitle: "从成果库沉淀简历素材，后续扩展求职看板和毕业材料。",
+        railTitle: "成果复用",
+        railBody: "成果库不是临时简历编辑器，而是从研一开始积累可复用素材。",
+        badge: "成果库"
+      },
+      settings: {
+        title: "设置与同步",
+        subtitle: "配置工作区、备份策略、排版引擎、AI Provider 和同步演进。",
+        railTitle: "可选增强",
+        railBody: "AI、Zotero、WebDAV、Typst 和插件都不阻塞第一版核心流程。",
+        badge: "备份包"
+      }
+    };
+
+    const titleEl = document.getElementById("pageTitle");
+    const subtitleEl = document.getElementById("pageSubtitle");
+    const railBadge = document.getElementById("railBadge");
+    const railTitle = document.getElementById("railTitle");
+    const railBody = document.getElementById("railBody");
+    const toast = document.getElementById("toast");
+    const mobileDrawer = document.getElementById("mobileDrawer");
+
+    function setRail(title, body, badge) {
+      railTitle.textContent = title;
+      railBody.textContent = body;
+      railBadge.textContent = badge;
+    }
+
+    function switchView(viewName) {
+      const meta = pageMeta[viewName];
+      if (!meta) return;
+
+      document.querySelectorAll("[data-view]").forEach((view) => {
+        view.classList.toggle("is-active", view.dataset.view === viewName);
+      });
+
+      document.querySelectorAll("[data-view-target]").forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.viewTarget === viewName);
+      });
+
+      titleEl.textContent = meta.title;
+      subtitleEl.textContent = meta.subtitle;
+      setRail(meta.railTitle, meta.railBody, meta.badge);
+      closeMobileNav();
+    }
+
+    function showToast(message) {
+      toast.textContent = message || "静态页面动作已触发。";
+      toast.classList.add("is-visible");
+      window.clearTimeout(window.__graduateOsToast);
+      window.__graduateOsToast = window.setTimeout(() => {
+        toast.classList.remove("is-visible");
+      }, 2200);
+    }
+
+    function openMobileNav() {
+      mobileDrawer.classList.add("is-open");
+      mobileDrawer.setAttribute("aria-hidden", "false");
+    }
+
+    function closeMobileNav() {
+      mobileDrawer.classList.remove("is-open");
+      mobileDrawer.setAttribute("aria-hidden", "true");
+    }
+
+    document.addEventListener("click", (event) => {
+      const viewButton = event.target.closest("[data-view-target]");
+      if (viewButton) {
+        switchView(viewButton.dataset.viewTarget);
+        return;
+      }
+
+      const tabButton = event.target.closest("[data-tab-target]");
+      if (tabButton) {
+        const group = tabButton.closest("[data-tabs]");
+        const panelName = tabButton.dataset.tabTarget;
+        const panelRoot = group.parentElement;
+
+        group.querySelectorAll("[data-tab-target]").forEach((button) => {
+          button.classList.toggle("is-active", button === tabButton);
+        });
+
+        panelRoot.querySelectorAll("[data-tab-panel]").forEach((panel) => {
+          panel.classList.toggle("is-active", panel.dataset.tabPanel === panelName);
+        });
+        return;
+      }
+
+      const detailTarget = event.target.closest("[data-detail]");
+      if (detailTarget) {
+        const [title, body] = detailTarget.dataset.detail.split("|");
+        setRail(title || "详情", body || "暂无详情。", "已选中");
+        return;
+      }
+
+      const actionTarget = event.target.closest("[data-action='toast']");
+      if (actionTarget) {
+        showToast(actionTarget.dataset.message);
+      }
+    });
+
+    document.getElementById("openMobileNav").addEventListener("click", openMobileNav);
+
+    mobileDrawer.addEventListener("click", (event) => {
+      if (event.target === mobileDrawer) {
+        closeMobileNav();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeMobileNav();
+      }
+    });
+
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Graduate OS 静态原型预览</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --panel-soft: #f8fafc;
+      --text: #172033;
+      --muted: #6b7280;
+      --line: #e5eaf2;
+      --primary: #2f6fed;
+      --primary-soft: #e8f0ff;
+      --green: #16a34a;
+      --green-soft: #eaf8ef;
+      --orange: #f59e0b;
+      --orange-soft: #fff6df;
+      --red: #ef4444;
+      --red-soft: #fff1f2;
+      --purple: #7c3aed;
+      --purple-soft: #f2eafe;
+      --shadow: 0 12px 30px rgba(18, 38, 63, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 272px 1fr;
+      height: 100vh;
+    }
+
+    .sidebar {
+      background: #101827;
+      color: #e5edf9;
+      padding: 22px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 6px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #4f8cff, #7c3aed);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 10px 22px rgba(47,111,237,0.35);
+    }
+
+    .brand h1 {
+      font-size: 18px;
+      margin: 0;
+      letter-spacing: .2px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: #9aa6bc;
+    }
+
+    .nav-section-title {
+      font-size: 12px;
+      color: #718096;
+      margin: 8px 10px;
+      letter-spacing: 1px;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #cbd5e1;
+      background: transparent;
+      padding: 12px 14px;
+      border-radius: 14px;
+      text-align: left;
+      transition: .18s ease;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255,255,255,0.08);
+      color: white;
+    }
+
+    .nav-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 10px 22px rgba(0,0,0,0.16);
+    }
+
+    .nav-icon {
+      width: 26px;
+      height: 26px;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .nav-btn.active .nav-icon {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .side-card {
+      margin-top: auto;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 16px;
+    }
+
+    .side-card strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .side-card p {
+      color: #9aa6bc;
+      font-size: 12px;
+      line-height: 1.6;
+      margin: 0 0 12px;
+    }
+
+    .side-card button {
+      width: 100%;
+      background: #ffffff;
+      color: #111827;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+    }
+
+    .main {
+      display: grid;
+      grid-template-rows: 74px 1fr;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: rgba(255,255,255,0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .title-wrap h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .title-wrap p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search {
+      width: 280px;
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 11px 14px;
+      outline: none;
+    }
+
+    .btn {
+      padding: 11px 14px;
+      border-radius: 13px;
+      font-weight: 700;
+      background: var(--primary);
+      color: white;
+      transition: .16s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(47, 111, 237, .18);
+    }
+
+    .btn.secondary {
+      background: #fff;
+      color: #1f2937;
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .btn.ghost {
+      background: var(--panel-soft);
+      color: #374151;
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .btn.small {
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    .content {
+      padding: 24px 28px 34px;
+      overflow: auto;
+      min-width: 0;
+    }
+
+    .page {
+      display: none;
+      animation: fade .2s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .grid.cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid.layout-2-1 {
+      grid-template-columns: 2fr 1fr;
+    }
+
+    .grid.layout-1-2 {
+      grid-template-columns: 1fr 2fr;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      min-width: 0;
+    }
+
+    .card.flat {
+      box-shadow: none;
+      background: var(--panel-soft);
+    }
+
+    .card h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .tiny {
+      font-size: 12px;
+    }
+
+    .stat {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 132px;
+    }
+
+    .stat .number {
+      font-size: 30px;
+      font-weight: 800;
+      margin: 8px 0 4px;
+    }
+
+    .stat .label {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .stat-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+    }
+
+    .blue { background: var(--primary-soft); color: var(--primary); }
+    .green { background: var(--green-soft); color: var(--green); }
+    .orange { background: var(--orange-soft); color: var(--orange); }
+    .purple { background: var(--purple-soft); color: var(--purple); }
+    .red { background: var(--red-soft); color: var(--red); }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .item.clickable:hover {
+      border-color: #bfd2ff;
+      background: #fbfdff;
+      cursor: pointer;
+    }
+
+    .item-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-main strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-main span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: var(--panel-soft);
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .badge.primary { background: var(--primary-soft); color: var(--primary); border-color: #d6e4ff; }
+    .badge.green { background: var(--green-soft); color: var(--green); border-color: #cdeed7; }
+    .badge.orange { background: var(--orange-soft); color: #b45309; border-color: #fde7a8; }
+    .badge.purple { background: var(--purple-soft); color: var(--purple); border-color: #e1d3fb; }
+    .badge.red { background: var(--red-soft); color: var(--red); border-color: #fecdd3; }
+
+    .progress {
+      height: 9px;
+      background: #e8eef7;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #2f6fed, #7c3aed);
+      border-radius: 999px;
+    }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+      background: #eef3fb;
+      border-radius: 16px;
+      width: fit-content;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: #64748b;
+      padding: 9px 13px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .tab-btn.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 5px 14px rgba(15,23,42,0.08);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fade .18s ease;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 18px;
+      min-height: 610px;
+    }
+
+    .split.wide-left {
+      grid-template-columns: 420px 1fr;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .input {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 13px;
+      padding: 11px 13px;
+      outline: none;
+    }
+
+    textarea.input {
+      resize: vertical;
+      min-height: 130px;
+      line-height: 1.7;
+    }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+    }
+
+    .mini-table th,
+    .mini-table td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      vertical-align: top;
+    }
+
+    .mini-table th {
+      color: #64748b;
+      background: #f8fafc;
+      font-size: 12px;
+    }
+
+    .kanban {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(210px, 1fr));
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .kanban-col {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      min-height: 360px;
+    }
+
+    .kanban-col h4 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .job-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .job-card strong {
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .project-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fff;
+      cursor: pointer;
+      transition: .16s ease;
+    }
+
+    .project-card:hover,
+    .project-card.active {
+      border-color: #b7ccff;
+      box-shadow: 0 10px 22px rgba(47,111,237,0.08);
+      transform: translateY(-1px);
+    }
+
+    .project-card h4 {
+      margin: 0 0 8px;
+      font-size: 15px;
+    }
+
+    .timeline {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-left: 18px;
+    }
+
+    .timeline:before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: #dce6f4;
+    }
+
+    .time-node {
+      position: relative;
+      padding: 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .time-node:before {
+      content: "";
+      position: absolute;
+      left: -18px;
+      top: 18px;
+      width: 10px;
+      height: 10px;
+      border-radius: 99px;
+      background: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+
+    .markdown-preview {
+      background: #0f172a;
+      color: #dbeafe;
+      border-radius: 16px;
+      padding: 16px;
+      min-height: 260px;
+      line-height: 1.75;
+      font-size: 13px;
+      overflow: auto;
+    }
+
+    .markdown-preview h4 {
+      color: #fff;
+      margin: 0 0 10px;
+    }
+
+    .folder-tree {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .folder {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .settings-row {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 18px;
+      padding: 15px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: start;
+    }
+
+    .settings-row:last-child {
+      border-bottom: none;
+    }
+
+    .settings-row strong {
+      font-size: 14px;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .settings-row p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .toggle {
+      width: 48px;
+      height: 28px;
+      background: #cbd5e1;
+      border-radius: 999px;
+      padding: 3px;
+      transition: .18s ease;
+    }
+
+    .toggle span {
+      display: block;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: white;
+      transition: .18s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,.15);
+    }
+
+    .toggle.active {
+      background: var(--primary);
+    }
+
+    .toggle.active span {
+      transform: translateX(20px);
+    }
+
+    .toast {
+      position: fixed;
+      right: 28px;
+      bottom: 26px;
+      padding: 13px 16px;
+      background: #111827;
+      color: white;
+      border-radius: 14px;
+      box-shadow: 0 12px 28px rgba(0,0,0,.24);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: .22s ease;
+      z-index: 50;
+      max-width: 360px;
+      font-size: 14px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -460px;
+      width: 440px;
+      height: 100vh;
+      background: #fff;
+      border-left: 1px solid var(--line);
+      box-shadow: -20px 0 40px rgba(15,23,42,.12);
+      z-index: 60;
+      transition: .22s ease;
+      padding: 22px;
+      overflow: auto;
+    }
+
+    .drawer.show {
+      right: 0;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .drawer h3 {
+      margin: 0 0 6px;
+      font-size: 20px;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      font-size: 18px;
+    }
+
+    .empty-hint {
+      border: 1px dashed #cbd5e1;
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 18px;
+      color: #64748b;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    @media (max-width: 1180px) {
+      .grid.cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid.cols-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid.layout-2-1,
+      .grid.layout-1-2,
+      .split,
+      .split.wide-left { grid-template-columns: 1fr; }
+      .search { width: 200px; }
+    }
+
+    @media (max-width: 820px) {
+      body { overflow: auto; height: auto; }
+      .app { grid-template-columns: 1fr; height: auto; }
+      .sidebar { position: static; height: auto; }
+      .main { grid-template-rows: auto 1fr; }
+      .topbar { flex-direction: column; align-items: stretch; gap: 12px; padding: 18px; }
+      .top-actions { flex-wrap: wrap; }
+      .search { width: 100%; }
+      .content { padding: 18px; }
+      .grid.cols-4, .grid.cols-3, .grid.cols-2 { grid-template-columns: 1fr; }
+      .drawer { width: 100%; right: -100%; }
+      .kanban { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">GO</div>
+        <div>
+          <h1>Graduate OS</h1>
+          <p>研究生个人科研操作系统</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="nav-section-title">工作空间</div>
+        <nav class="nav">
+          <button class="nav-btn active" data-page="dashboard">
+            <span class="nav-icon">⌂</span><span>总览空间</span>
+          </button>
+          <button class="nav-btn" data-page="knowledge">
+            <span class="nav-icon">✦</span><span>学术知识空间</span>
+          </button>
+          <button class="nav-btn" data-page="research">
+            <span class="nav-icon">⚙</span><span>科研项目空间</span>
+          </button>
+          <button class="nav-btn" data-page="assets">
+            <span class="nav-icon">▣</span><span>资产文件空间</span>
+          </button>
+          <button class="nav-btn" data-page="career">
+            <span class="nav-icon">◎</span><span>成果求职空间</span>
+          </button>
+          <button class="nav-btn" data-page="settings">
+            <span class="nav-icon">☷</span><span>设置与同步</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="side-card">
+        <strong>本地优先模式</strong>
+        <p>当前原型展示 Workspace Root、Markdown、备份包、Android 输入漏斗等关键设计。</p>
+        <button data-action="toast" data-message="已进入备份向导：MVP 阶段建议先做导出/导入备份包。">生成备份包</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="title-wrap">
+          <h2 id="pageTitle">总览空间</h2>
+          <p id="pageSubtitle">查看今日任务、科研进度、未分类资产和同步状态</p>
+        </div>
+        <div class="top-actions">
+          <input class="search" placeholder="搜索文献、笔记、文件、课题..." />
+          <button class="btn secondary" data-action="toast" data-message="已模拟创建快速记录：会进入未分类资产箱。">快速记录</button>
+          <button class="btn" data-action="switch" data-target-page="assets">查看资产箱</button>
+        </div>
+      </header>
+
+      <section class="content">
+        <!-- Dashboard -->
+        <div class="page active" id="dashboard">
+          <div class="grid cols-4">
+            <div class="card stat">
+              <div>
+                <span class="badge primary">研一 · 第 1 学期</span>
+                <div class="number">42%</div>
+                <div class="label">学期计划完成度<br />本周目标：文献精读 + 课题方向收敛</div>
+              </div>
+              <div class="stat-icon blue">◷</div>
+            </div>
+            <div class="card stat">
+              <div>
+                <span class="badge green">文献</span>
+                <div class="number">18</div>
+                <div class="label">本月已读论文<br />其中 5 篇进入精读笔记</div>
+              </div>
+              <div class="stat-icon green">☰</div>
+            </div>
+            <div class="card stat">
+              <div>
+                <span class="badge orange">实验</span>
+                <div class="number">7</div>
+                <div class="label">本周新增实验记录<br />2 条待归档结果图</div>
+              </div>
+              <div class="stat-icon orange">⚗</div>
+            </div>
+            <div class="card stat">
+              <div>
+                <span class="badge purple">求职</span>
+                <div class="number">3</div>
+                <div class="label">简历素材待完善<br />项目经历可转为简历描述</div>
+              </div>
+              <div class="stat-icon purple">◉</div>
+            </div>
+          </div>
+
+          <div style="height: 18px"></div>
+
+          <div class="grid layout-2-1">
+            <div class="card">
+              <h3>
+                今日任务
+                <button class="btn small secondary" data-action="toast" data-message="已模拟新增任务。">+ 新建任务</button>
+              </h3>
+              <div class="list">
+                <div class="item clickable" data-action="drawer" data-title="精读 Wi-Fi 异常检测论文" data-body="关联对象：学术知识空间 / 文献。建议完成：摘要、方法、实验、可复现性、不足。">
+                  <span class="badge primary">09:30</span>
+                  <div class="item-main">
+                    <strong>精读 Wi-Fi 异常检测论文并补充阅读笔记</strong>
+                    <span>关联文献：A Survey of Wireless Intrusion Detection</span>
+                  </div>
+                  <span class="badge orange">高优先级</span>
+                </div>
+                <div class="item clickable" data-action="drawer" data-title="整理 pcap 抓包结果" data-body="关联对象：科研项目空间 / 实验记录。建议将 pcap、截图、日志归档到同一实验。">
+                  <span class="badge primary">14:00</span>
+                  <div class="item-main">
+                    <strong>整理本周 pcap 抓包结果和实验截图</strong>
+                    <span>关联课题：基于流量特征的无线异常检测</span>
+                  </div>
+                  <span class="badge green">科研项目</span>
+                </div>
+                <div class="item clickable" data-action="drawer" data-title="生成组会周报草稿" data-body="系统可以从本周完成任务、实验记录、文献阅读中汇总素材，生成 Markdown 周报草稿。">
+                  <span class="badge primary">19:30</span>
+                  <div class="item-main">
+                    <strong>生成本周组会周报草稿</strong>
+                    <span>本周新增：3 篇文献、2 次实验、4 个文件资产</span>
+                  </div>
+                  <span class="badge purple">可生成</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>未分类资产箱 <span class="badge red">5</span></h3>
+              <div class="list">
+                <div class="item">
+                  <div class="stat-icon orange">▧</div>
+                  <div class="item-main">
+                    <strong>实验报错截图_手机上传.png</strong>
+                    <span>来自 Android · 待关联实验</span>
+                  </div>
+                </div>
+                <div class="item">
+                  <div class="stat-icon blue">✎</div>
+                  <div class="item-main">
+                    <strong>语音灵感：802.11 特征选择</strong>
+                    <span>来自 Android · 待转入创新点池</span>
+                  </div>
+                </div>
+                <div class="item">
+                  <div class="stat-icon purple">PDF</div>
+                  <div class="item-main">
+                    <strong>wireless-security-survey.pdf</strong>
+                    <span>来自下载目录 · 待补全文献信息</span>
+                  </div>
+                </div>
+              </div>
+              <button class="btn" style="margin-top:14px;width:100%" data-action="switch" data-target-page="assets">去归档资产</button>
+            </div>
+          </div>
+
+          <div style="height: 18px"></div>
+
+          <div class="grid cols-3">
+            <div class="card">
+              <h3>课题进度</h3>
+              <p class="muted tiny">基于流量特征的无线异常检测</p>
+              <div class="progress"><span style="width: 56%"></span></div>
+              <div style="display:flex;justify-content:space-between;margin-top:10px">
+                <span class="badge green">实验验证中</span>
+                <span class="tiny muted">56%</span>
+              </div>
+            </div>
+            <div class="card">
+              <h3>写作输出</h3>
+              <p class="muted tiny">开题报告草稿 · Typst 模板</p>
+              <div class="progress"><span style="width: 28%"></span></div>
+              <div style="display:flex;justify-content:space-between;margin-top:10px">
+                <span class="badge orange">大纲阶段</span>
+                <span class="tiny muted">28%</span>
+              </div>
+            </div>
+            <div class="card">
+              <h3>同步与备份</h3>
+              <p class="muted tiny">本地优先模式 · 最近备份：今天 09:12</p>
+              <div class="progress"><span style="width: 80%"></span></div>
+              <div style="display:flex;justify-content:space-between;margin-top:10px">
+                <span class="badge primary">备份包可用</span>
+                <span class="tiny muted">80%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Knowledge -->
+        <div class="page" id="knowledge">
+          <div class="tabs" data-tabs="knowledgeTabs">
+            <button class="tab-btn active" data-tab="papers">文献管线</button>
+            <button class="tab-btn" data-tab="notes">双链笔记</button>
+            <button class="tab-btn" data-tab="writing">写作草稿</button>
+          </div>
+
+          <div class="tab-panel active" data-panel="papers" data-tabs-owner="knowledgeTabs">
+            <div class="split">
+              <div class="card">
+                <div class="toolbar">
+                  <h3 style="margin:0">文献列表</h3>
+                  <button class="btn small" data-action="toast" data-message="已模拟导入 BibTeX。">导入 BibTeX</button>
+                </div>
+                <input class="input" placeholder="筛选标题、作者、标签..." />
+                <div style="height:12px"></div>
+                <div class="list">
+                  <div class="item clickable" data-action="drawer" data-title="A Survey of Wireless Intrusion Detection" data-body="阅读状态：精读中。关联课题：无线异常检测。建议补充：方法分类、数据集、可复现性。">
+                    <div class="stat-icon blue">P</div>
+                    <div class="item-main">
+                      <strong>A Survey of Wireless Intrusion Detection</strong>
+                      <span>2024 · Survey · 标签：Wi-Fi / IDS / 流量分析</span>
+                    </div>
+                    <span class="badge orange">精读</span>
+                  </div>
+                  <div class="item clickable" data-action="drawer" data-title="Learning-based Wireless Traffic Anomaly Detection" data-body="阅读状态：粗读。可以生成阅读模板：背景、方法、实验、缺点、对本课题启发。">
+                    <div class="stat-icon green">P</div>
+                    <div class="item-main">
+                      <strong>Learning-based Wireless Traffic Anomaly Detection</strong>
+                      <span>2023 · Conference · 标签：ML / pcap / anomaly</span>
+                    </div>
+                    <span class="badge primary">粗读</span>
+                  </div>
+                  <div class="item clickable" data-action="drawer" data-title="802.11 Frame Feature Extraction for Security" data-body="该文献已绑定 PDF：papers/80211-feature-extraction.pdf。">
+                    <div class="stat-icon purple">P</div>
+                    <div class="item-main">
+                      <strong>802.11 Frame Feature Extraction for Security</strong>
+                      <span>2022 · Journal · 标签：802.11 / feature</span>
+                    </div>
+                    <span class="badge green">已总结</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>文献详情 / 笔记联动</h3>
+                <div class="grid cols-2">
+                  <div class="card flat">
+                    <h3>元数据</h3>
+                    <p class="muted tiny">标题、作者、年份、会议、DOI、BibTeX、PDF 相对路径。</p>
+                    <div class="list">
+                      <span class="badge primary">PDF: papers/wireless-survey.pdf</span>
+                      <span class="badge green">关联课题：无线异常检测</span>
+                      <span class="badge purple">关联笔记：3 条</span>
+                    </div>
+                  </div>
+                  <div class="card flat">
+                    <h3>阅读状态</h3>
+                    <p class="muted tiny">未读 → 粗读 → 精读 → 已总结 → 已引用</p>
+                    <div class="progress"><span style="width:65%"></span></div>
+                    <button class="btn small" style="margin-top:14px" data-action="toast" data-message="阅读状态已模拟切换为：已总结。">标记已总结</button>
+                  </div>
+                </div>
+                <div style="height:14px"></div>
+                <textarea class="input" placeholder="Markdown 阅读笔记：研究问题、核心方法、实验设计、不足、对我的启发..."># 阅读笔记
+
+## 研究问题
+无线流量异常检测在真实场景下存在数据噪声和设备差异问题。
+
+## 对我的启发
+可以从 802.11 帧级特征、时间窗口统计特征和设备指纹三个方向设计实验。</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="notes" data-tabs-owner="knowledgeTabs">
+            <div class="grid layout-1-2">
+              <div class="card">
+                <h3>知识节点</h3>
+                <div class="list">
+                  <div class="item clickable" data-action="drawer" data-title="研究问题：真实场景数据集不足" data-body="来源：文献阅读 + 组会反馈。可关联到课题风险。">
+                    <div class="item-main"><strong>真实场景数据集不足</strong><span>研究问题 · 关联 4 篇文献</span></div>
+                  </div>
+                  <div class="item clickable" data-action="drawer" data-title="创新点：多粒度 802.11 特征融合" data-body="来自 Android 语音灵感。建议归入创新点池。">
+                    <div class="item-main"><strong>多粒度 802.11 特征融合</strong><span>创新点 · 来自移动端速记</span></div>
+                  </div>
+                  <div class="item clickable" data-action="drawer" data-title="术语：CSI / RSSI / pcap" data-body="术语库用于统一记录无线安全相关概念。">
+                    <div class="item-main"><strong>CSI / RSSI / pcap 区别</strong><span>术语库 · 无线网络安全</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <h3>Markdown 双链笔记</h3>
+                <div class="markdown-preview">
+                  <h4># 多粒度 802.11 特征融合</h4>
+                  <p>关联文献：[[A Survey of Wireless Intrusion Detection]]</p>
+                  <p>关联课题：[[基于流量特征的无线异常检测]]</p>
+                  <p>核心想法：将帧级特征、窗口统计特征、设备行为特征合并，比较不同特征组合在异常检测中的稳定性。</p>
+                  <p>待验证：是否需要引入设备指纹作为额外维度。</p>
+                </div>
+                <div style="height:14px"></div>
+                <button class="btn" data-action="toast" data-message="已模拟将该笔记加入创新点池。">加入创新点池</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="writing" data-tabs-owner="knowledgeTabs">
+            <div class="grid layout-2-1">
+              <div class="card">
+                <h3>写作草稿</h3>
+                <textarea class="input" style="min-height:360px"># 开题报告草稿
+
+## 1. 研究背景
+无线网络环境下，设备数量增加和协议复杂度提升，使异常流量检测面临新的挑战。
+
+## 2. 研究内容
+本文计划围绕 802.11 帧级特征、窗口统计特征和异常检测模型进行研究。
+
+## 3. 技术路线
+- 文献调研
+- 数据采集
+- 特征提取
+- 模型训练
+- 实验评估
+</textarea>
+              </div>
+              <div class="card">
+                <h3>导出与模板</h3>
+                <div class="list">
+                  <div class="item"><div class="item-main"><strong>默认 Typst 模板</strong><span>适合开题报告、周报、简历 PDF</span></div><span class="badge green">推荐</span></div>
+                  <div class="item"><div class="item-main"><strong>LaTeX 外部模板</strong><span>适合学校大论文或期刊投稿</span></div><span class="badge orange">高级</span></div>
+                  <div class="item"><div class="item-main"><strong>Markdown 导出</strong><span>适合版本管理和跨端同步</span></div><span class="badge primary">基础</span></div>
+                </div>
+                <button class="btn" style="margin-top:14px;width:100%" data-action="toast" data-message="已模拟调用 Typst 导出 PDF。">使用 Typst 导出 PDF</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Research -->
+        <div class="page" id="research">
+          <div class="split wide-left">
+            <div class="card">
+              <div class="toolbar">
+                <h3 style="margin:0">课题卡片</h3>
+                <button class="btn small" data-action="toast" data-message="已模拟新建课题。">+ 新课题</button>
+              </div>
+              <div class="project-card active" data-project-title="基于流量特征的无线异常检测">
+                <h4>基于流量特征的无线异常检测</h4>
+                <p class="muted tiny">阶段：实验验证中 · 关联文献 12 篇 · 实验 7 次</p>
+                <div class="progress"><span style="width:56%"></span></div>
+              </div>
+              <div style="height:10px"></div>
+              <div class="project-card" data-project-title="面向 SDR 的无线安全实验平台">
+                <h4>面向 SDR 的无线安全实验平台</h4>
+                <p class="muted tiny">阶段：方向调研 · 关联设备 3 个 · 待确认合规边界</p>
+                <div class="progress"><span style="width:24%"></span></div>
+              </div>
+              <div style="height:10px"></div>
+              <div class="project-card" data-project-title="研究生阶段个人科研数据库">
+                <h4>研究生阶段个人科研数据库</h4>
+                <p class="muted tiny">阶段：系统设计 · 可作为软件项目成果</p>
+                <div class="progress"><span style="width:68%"></span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 id="projectTitle">基于流量特征的无线异常检测</h3>
+              <div class="tabs" data-tabs="researchTabs">
+                <button class="tab-btn active" data-tab="projectOverview">概览</button>
+                <button class="tab-btn" data-tab="experiments">实验记录</button>
+                <button class="tab-btn" data-tab="weekly">周报组会</button>
+                <button class="tab-btn" data-tab="devices">设备数据</button>
+              </div>
+
+              <div class="tab-panel active" data-panel="projectOverview" data-tabs-owner="researchTabs">
+                <div class="grid cols-3">
+                  <div class="card flat"><h3>研究问题</h3><p class="muted tiny">真实无线环境中异常流量数据稀缺，模型跨设备泛化能力不足。</p></div>
+                  <div class="card flat"><h3>技术路线</h3><p class="muted tiny">pcap 采集 → 特征提取 → 模型训练 → 对比实验 → 论文草稿。</p></div>
+                  <div class="card flat"><h3>近期风险</h3><p class="muted tiny">数据集规模不足；部分设备抓包结果不稳定。</p></div>
+                </div>
+                <div style="height:16px"></div>
+                <div class="timeline">
+                  <div class="time-node"><strong>本周</strong><p class="muted tiny">完成 2 次 pcap 抓包实验，新增 3 张结果图。</p></div>
+                  <div class="time-node"><strong>下周</strong><p class="muted tiny">补充对比实验，整理导师反馈，形成周报。</p></div>
+                  <div class="time-node"><strong>本月目标</strong><p class="muted tiny">完成特征提取方案初稿，确定论文实验章节结构。</p></div>
+                </div>
+              </div>
+
+              <div class="tab-panel" data-panel="experiments" data-tabs-owner="researchTabs">
+                <div class="toolbar">
+                  <h3 style="margin:0">实验记录</h3>
+                  <button class="btn small" data-action="toast" data-message="已模拟新建实验记录。">+ 新实验</button>
+                </div>
+                <table class="mini-table">
+                  <thead><tr><th>实验</th><th>协议/数据</th><th>状态</th><th>关联文件</th></tr></thead>
+                  <tbody>
+                    <tr><td>pcap 特征提取测试 #07</td><td>802.11 / pcap</td><td><span class="badge green">已完成</span></td><td>3 个文件</td></tr>
+                    <tr><td>不同窗口大小对比 #06</td><td>Wi-Fi / CSV</td><td><span class="badge orange">分析中</span></td><td>5 个文件</td></tr>
+                    <tr><td>异常流量采样 #05</td><td>实验室授权环境</td><td><span class="badge primary">待复核</span></td><td>2 个文件</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="tab-panel" data-panel="weekly" data-tabs-owner="researchTabs">
+                <div class="grid cols-2">
+                  <div class="card flat">
+                    <h3>周报草稿</h3>
+                    <textarea class="input">本周完成：
+1. 阅读无线异常检测相关论文 3 篇；
+2. 完成 pcap 特征提取实验；
+3. 整理实验结果图和报错截图。
+
+遇到问题：
+1. 数据集规模不足；
+2. 部分设备抓包结果噪声较多。
+
+下周计划：
+1. 补充对比实验；
+2. 生成实验图表；
+3. 修改开题报告技术路线。</textarea>
+                    <button class="btn small" data-action="toast" data-message="已模拟从本周数据重新生成周报。">从本周数据生成</button>
+                  </div>
+                  <div class="card flat">
+                    <h3>组会记录</h3>
+                    <div class="list">
+                      <div class="item"><div class="item-main"><strong>第 4 周组会</strong><span>导师建议：优先明确数据集来源和评价指标</span></div></div>
+                      <div class="item"><div class="item-main"><strong>第 3 周组会</strong><span>导师建议：补充综述论文和实验对照组</span></div></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-panel" data-panel="devices" data-tabs-owner="researchTabs">
+                <div class="grid cols-2">
+                  <div class="card flat">
+                    <h3>设备管理</h3>
+                    <div class="list">
+                      <div class="item"><div class="item-main"><strong>USB 无线网卡 A</strong><span>支持监听模式 · 2.4GHz/5GHz</span></div><span class="badge green">可用</span></div>
+                      <div class="item"><div class="item-main"><strong>RTL-SDR</strong><span>用于后续 SDR 实验平台</span></div><span class="badge orange">待验证</span></div>
+                    </div>
+                  </div>
+                  <div class="card flat">
+                    <h3>数据集</h3>
+                    <div class="list">
+                      <div class="item"><div class="item-main"><strong>lab_wifi_capture_2026</strong><span>授权实验室环境 · pcap/csv</span></div><span class="badge primary">本地</span></div>
+                      <div class="item"><div class="item-main"><strong>public_wireless_ids</strong><span>公开数据集 · 待清洗</span></div><span class="badge green">可用</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Assets -->
+        <div class="page" id="assets">
+          <div class="grid layout-1-2">
+            <div class="card">
+              <h3>工作区根目录</h3>
+              <div class="settings-row" style="grid-template-columns:1fr">
+                <div>
+                  <strong>Windows Root</strong>
+                  <p>D:/GraduateOS/</p>
+                </div>
+              </div>
+              <div class="settings-row" style="grid-template-columns:1fr">
+                <div>
+                  <strong>Android Root</strong>
+                  <p>/storage/emulated/0/Documents/GraduateOS/</p>
+                </div>
+              </div>
+              <div class="empty-hint">数据库保存相对路径，例如：papers/wireless-survey.pdf。不同设备动态拼接自己的 Root。</div>
+              <button class="btn" style="margin-top:14px;width:100%" data-action="toast" data-message="已模拟重新选择工作区根目录。">重新选择 Root</button>
+            </div>
+
+            <div class="card">
+              <div class="toolbar">
+                <h3 style="margin:0">未分类资产箱</h3>
+                <button class="btn small" data-action="toast" data-message="已模拟批量归档到当前课题。">批量归档</button>
+              </div>
+              <table class="mini-table">
+                <thead><tr><th>文件/素材</th><th>来源</th><th>建议归档</th><th>操作</th></tr></thead>
+                <tbody>
+                  <tr><td>实验报错截图_手机上传.png</td><td>Android</td><td>实验记录 #07</td><td><button class="btn small secondary" data-action="toast" data-message="已归档到实验记录 #07。">归档</button></td></tr>
+                  <tr><td>语音灵感_80211特征.md</td><td>Android</td><td>创新点池</td><td><button class="btn small secondary" data-action="toast" data-message="已转入创新点池。">转入</button></td></tr>
+                  <tr><td>wireless-security-survey.pdf</td><td>下载目录</td><td>文献中心</td><td><button class="btn small secondary" data-action="toast" data-message="已创建文献条目并绑定 PDF。">建文献</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="height:18px"></div>
+
+          <div class="grid layout-1-2">
+            <div class="card">
+              <h3>文件分类</h3>
+              <div class="folder-tree">
+                <div class="folder"><span>📁 papers</span><span class="muted">126</span></div>
+                <div class="folder"><span>📁 notes</span><span class="muted">44</span></div>
+                <div class="folder"><span>📁 projects/wireless_ids</span><span class="muted">38</span></div>
+                <div class="folder"><span>📁 experiments/pcap</span><span class="muted">19</span></div>
+                <div class="folder"><span>📁 resumes</span><span class="muted">6</span></div>
+                <div class="folder"><span>📁 backups</span><span class="muted">4</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="toolbar">
+                <h3 style="margin:0">文件索引</h3>
+                <button class="btn small" data-action="toast" data-message="已模拟扫描工作区文件。">扫描工作区</button>
+              </div>
+              <table class="mini-table">
+                <thead><tr><th>文件名</th><th>相对路径</th><th>关联对象</th><th>状态</th></tr></thead>
+                <tbody>
+                  <tr><td>wireless-survey.pdf</td><td>papers/wireless-survey.pdf</td><td>文献</td><td><span class="badge green">已索引</span></td></tr>
+                  <tr><td>exp07-result.png</td><td>experiments/pcap/exp07-result.png</td><td>实验 #07</td><td><span class="badge green">已归档</span></td></tr>
+                  <tr><td>weekly-report-w04.md</td><td>notes/reports/weekly-report-w04.md</td><td>周报</td><td><span class="badge primary">Markdown</span></td></tr>
+                  <tr><td>security-resume-v1.typ</td><td>resumes/security-resume-v1.typ</td><td>简历</td><td><span class="badge purple">Typst</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Career -->
+        <div class="page" id="career">
+          <div class="tabs" data-tabs="careerTabs">
+            <button class="tab-btn active" data-tab="achievement">成果履历</button>
+            <button class="tab-btn" data-tab="resume">动态简历</button>
+            <button class="tab-btn" data-tab="jobs">求职看板</button>
+          </div>
+
+          <div class="tab-panel active" data-panel="achievement" data-tabs-owner="careerTabs">
+            <div class="grid cols-3">
+              <div class="card">
+                <h3>论文成果</h3>
+                <div class="list">
+                  <div class="item"><div class="item-main"><strong>无线异常检测综述笔记</strong><span>可转论文相关工作章节</span></div><span class="badge orange">草稿</span></div>
+                  <div class="item"><div class="item-main"><strong>实验方法初稿</strong><span>关联课题：无线异常检测</span></div><span class="badge primary">进行中</span></div>
+                </div>
+              </div>
+              <div class="card">
+                <h3>项目经历</h3>
+                <div class="list">
+                  <div class="item"><div class="item-main"><strong>Wi-Fi 异常流量检测系统</strong><span>Python / Scapy / PyTorch</span></div><span class="badge green">可写简历</span></div>
+                  <div class="item"><div class="item-main"><strong>Graduate OS 原型系统</strong><span>Electron / SQLite / Markdown</span></div><span class="badge purple">软件项目</span></div>
+                </div>
+              </div>
+              <div class="card">
+                <h3>证书与材料</h3>
+                <div class="list">
+                  <div class="item"><div class="item-main"><strong>六级证书扫描件</strong><span>来自 Android 拍照上传</span></div><span class="badge green">已归档</span></div>
+                  <div class="item"><div class="item-main"><strong>竞赛证明材料</strong><span>待补充 PDF</span></div><span class="badge orange">待完善</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="resume" data-tabs-owner="careerTabs">
+            <div class="grid layout-1-2">
+              <div class="card">
+                <h3>简历版本</h3>
+                <div class="list">
+                  <div class="item clickable" data-action="toast" data-message="已切换到安全研发岗简历。">
+                    <div class="item-main"><strong>安全研发岗简历</strong><span>突出网络安全、实验、代码能力</span></div><span class="badge primary">当前</span>
+                  </div>
+                  <div class="item clickable" data-action="toast" data-message="已切换到后端开发岗简历。">
+                    <div class="item-main"><strong>后端开发岗简历</strong><span>突出 Electron、数据库、系统设计</span></div>
+                  </div>
+                  <div class="item clickable" data-action="toast" data-message="已切换到科研读博版简历。">
+                    <div class="item-main"><strong>科研 / 读博版简历</strong><span>突出论文、课题、研究计划</span></div>
+                  </div>
+                </div>
+                <button class="btn" style="margin-top:14px;width:100%" data-action="toast" data-message="已模拟使用 Typst 生成 PDF 简历。">导出 Typst PDF</button>
+              </div>
+              <div class="card">
+                <h3>简历素材预览</h3>
+                <div class="markdown-preview">
+                  <h4>项目经历：Wi-Fi 异常流量检测系统</h4>
+                  <p>使用 Python、Scapy 与 PyTorch 搭建无线流量特征提取与异常检测实验流程。</p>
+                  <p>负责 pcap 数据采集、特征工程、模型训练和实验结果评估。</p>
+                  <p>沉淀实验记录 7 次，关联文献 12 篇，形成论文方法部分初稿。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="jobs" data-tabs-owner="careerTabs">
+            <div class="kanban">
+              <div class="kanban-col">
+                <h4>已收藏 <span class="badge">3</span></h4>
+                <div class="job-card"><strong>安全研发实习生</strong><span class="tiny muted">某互联网公司 · 北京</span></div>
+                <div class="job-card"><strong>无线安全研究助理</strong><span class="tiny muted">实验室合作岗位</span></div>
+              </div>
+              <div class="kanban-col">
+                <h4>已投递 <span class="badge primary">2</span></h4>
+                <div class="job-card"><strong>网络安全工程师</strong><span class="tiny muted">已投递 3 天 · 待笔试</span></div>
+              </div>
+              <div class="kanban-col">
+                <h4>面试中 <span class="badge orange">1</span></h4>
+                <div class="job-card"><strong>安全开发实习</strong><span class="tiny muted">一面：项目深挖 + 网络基础</span></div>
+              </div>
+              <div class="kanban-col">
+                <h4>复盘 / Offer <span class="badge green">1</span></h4>
+                <div class="job-card"><strong>实验室助研</strong><span class="tiny muted">已通过 · 待确认时间</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Settings -->
+        <div class="page" id="settings">
+          <div class="grid layout-2-1">
+            <div class="card">
+              <h3>系统设置</h3>
+              <div class="settings-row">
+                <div>
+                  <strong>工作区根目录</strong>
+                  <p>不同设备使用自己的 Root，数据库只保存相对路径。</p>
+                </div>
+                <div>
+                  <input class="input" value="D:/GraduateOS/" />
+                </div>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <strong>备份策略</strong>
+                  <p>MVP 推荐先使用本地备份包，后续再接 WebDAV 或云同步。</p>
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                  <button class="btn secondary" data-action="toast" data-message="已模拟导出备份包 graduate-os-backup.zip。">导出备份包</button>
+                  <button class="btn secondary" data-action="toast" data-message="已模拟导入备份包。">导入备份包</button>
+                </div>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <strong>Typst 默认导出</strong>
+                  <p>作为默认 PDF 输出引擎，LaTeX 作为高级外置选项。</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px">
+                  <button class="toggle active" data-action="toggle"><span></span></button>
+                  <span class="badge green">已启用</span>
+                </div>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <strong>本地 AI / Ollama</strong>
+                  <p>检测不到本地环境时自动降级，不影响核心功能。</p>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px">
+                  <button class="toggle" data-action="toggle"><span></span></button>
+                  <span class="badge orange">未检测到</span>
+                </div>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <strong>云端 API Key 模式</strong>
+                  <p>用户自行配置，敏感内容默认不发送到云端。</p>
+                </div>
+                <div>
+                  <input class="input" placeholder="sk-... / deepseek-..." />
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>同步模式</h3>
+              <div class="list">
+                <div class="item">
+                  <div class="stat-icon green">1</div>
+                  <div class="item-main">
+                    <strong>本地备份包</strong>
+                    <span>MVP 阶段推荐，简单可靠</span>
+                  </div>
+                  <span class="badge green">当前</span>
+                </div>
+                <div class="item">
+                  <div class="stat-icon blue">2</div>
+                  <div class="item-main">
+                    <strong>WebDAV / 云盘备份</strong>
+                    <span>适合备份文件和 Markdown，不直接同步运行中数据库</span>
+                  </div>
+                </div>
+                <div class="item">
+                  <div class="stat-icon purple">3</div>
+                  <div class="item-main">
+                    <strong>Supabase / 自建后端</strong>
+                    <span>后期实现结构化数据同步和多设备管理</span>
+                  </div>
+                </div>
+              </div>
+              <button class="btn" style="margin-top:14px;width:100%" data-action="toast" data-message="已模拟打开同步方案选择向导。">配置同步</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <aside class="drawer" id="drawer">
+    <div class="drawer-header">
+      <div>
+        <h3 id="drawerTitle">详情</h3>
+        <p class="muted tiny">这是静态原型中的详情抽屉，用于预览点击后的交互效果。</p>
+      </div>
+      <button class="close-btn" id="closeDrawer">×</button>
+    </div>
+    <div class="card flat">
+      <p id="drawerBody" style="line-height:1.8;margin:0"></p>
+    </div>
+    <div style="height:14px"></div>
+    <div class="card">
+      <h3>可关联对象</h3>
+      <div class="list">
+        <span class="badge primary">文献</span>
+        <span class="badge green">课题</span>
+        <span class="badge orange">实验</span>
+        <span class="badge purple">文件</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const pageMeta = {
+      dashboard: {
+        title: "总览空间",
+        subtitle: "查看今日任务、科研进度、未分类资产和同步状态"
+      },
+      knowledge: {
+        title: "学术知识空间",
+        subtitle: "文献输入、Markdown 笔记、双链知识库与写作输出"
+      },
+      research: {
+        title: "科研项目空间",
+        subtitle: "以课题卡片为核心，聚合实验、数据、设备、组会和周报"
+      },
+      assets: {
+        title: "资产文件空间",
+        subtitle: "使用 Workspace Root + 相对路径管理跨端文件资产"
+      },
+      career: {
+        title: "成果求职空间",
+        subtitle: "从成果库沉淀简历素材，并管理岗位投递与面试复盘"
+      },
+      settings: {
+        title: "设置与同步",
+        subtitle: "配置工作区、备份策略、同步方案、AI 和排版引擎"
+      }
+    };
+
+    const navButtons = document.querySelectorAll(".nav-btn");
+    const pages = document.querySelectorAll(".page");
+    const pageTitle = document.getElementById("pageTitle");
+    const pageSubtitle = document.getElementById("pageSubtitle");
+    const toast = document.getElementById("toast");
+    const drawer = document.getElementById("drawer");
+    const drawerTitle = document.getElementById("drawerTitle");
+    const drawerBody = document.getElementById("drawerBody");
+
+    function switchPage(pageId) {
+      pages.forEach(p => p.classList.toggle("active", p.id === pageId));
+      navButtons.forEach(btn => btn.classList.toggle("active", btn.dataset.page === pageId));
+      pageTitle.textContent = pageMeta[pageId].title;
+      pageSubtitle.textContent = pageMeta[pageId].subtitle;
+      closeDrawer();
+    }
+
+    navButtons.forEach(btn => {
+      btn.addEventListener("click", () => switchPage(btn.dataset.page));
+    });
+
+    function showToast(message) {
+      toast.textContent = message || "操作已模拟完成。";
+      toast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2300);
+    }
+
+    function openDrawer(title, body) {
+      drawerTitle.textContent = title || "详情";
+      drawerBody.textContent = body || "暂无详情。";
+      drawer.classList.add("show");
+    }
+
+    function closeDrawer() {
+      drawer.classList.remove("show");
+    }
+
+    document.getElementById("closeDrawer").addEventListener("click", closeDrawer);
+
+    document.addEventListener("click", (e) => {
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
+
+      const action = target.dataset.action;
+
+      if (action === "toast") {
+        showToast(target.dataset.message);
+      }
+
+      if (action === "switch") {
+        switchPage(target.dataset.targetPage);
+      }
+
+      if (action === "drawer") {
+        openDrawer(target.dataset.title, target.dataset.body);
+      }
+
+      if (action === "toggle") {
+        target.classList.toggle("active");
+        showToast(target.classList.contains("active") ? "已启用该选项。" : "已关闭该选项。");
+      }
+    });
+
+    document.querySelectorAll(".tabs").forEach(tabGroup => {
+      tabGroup.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tab-btn");
+        if (!btn) return;
+
+        const groupName = tabGroup.dataset.tabs;
+        const tabName = btn.dataset.tab;
+
+        tabGroup.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        document.querySelectorAll(`[data-tabs-owner="${groupName}"]`).forEach(panel => {
+          panel.classList.toggle("active", panel.dataset.panel === tabName);
+        });
+      });
+    });
+
+    document.querySelectorAll(".project-card").forEach(card => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".project-card").forEach(c => c.classList.remove("active"));
+        card.classList.add("active");
+        document.getElementById("projectTitle").textContent = card.dataset.projectTitle;
+        showToast("已切换课题：" + card.dataset.projectTitle);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -15,6 +15,9 @@ Graduate OS 是一个面向研究生阶段的科研过程资产管理系统，�
 - 设置与同步：支持项目根目录设置、完整备份与恢复、主题切换等。
 - 顶部快捷功能：支持全局搜索、快速记录、统一新建入口和数据库重新载入。
 
+<img width="2075" height="1265" alt="总览空间" src="https://github.com/user-attachments/assets/4975fc0b-9400-41cf-abd2-a1c7c730a37a" />
+
+
 ## 技术栈
 
 - Electron
